@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://ps72ku7dvamf"]
+
+[ext_resource type="Script" uid="uid://c2urx2mbcjh3x" path="res://maps/track.gd" id="1_1pijk"]
+[ext_resource type="Script" uid="uid://rm4prwwvyrvl" path="res://maps/arctic_scenery.gd" id="2_vjg4u"]
+[ext_resource type="Script" uid="uid://cc2oy553478vf" path="res://maps/test_kart.gd" id="3_qclqk"]
+
+[sub_resource type="Curve3D" id="Curve3D_2fbb2"]
+
+[node name="MapaHielo" type="Node3D" unique_id=214845145]
+
+[node name="Pista" type="Path3D" parent="." unique_id=1648583015]
+curve = SubResource("Curve3D_2fbb2")
+script = ExtResource("1_1pijk")
+
+[node name="ArcticScene" type="Node3D" parent="." unique_id=743268255]
+script = ExtResource("2_vjg4u")
+
+[node name="TestKart" type="CharacterBody3D" parent="." unique_id=1372427080]
+script = ExtResource("3_qclqk")
