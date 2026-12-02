@@ -14,7 +14,7 @@ enum ControlModes {
 ## Speeds up the physics in the environment to enable faster training.
 @export_range(0, 10, 0.1, "or_greater") var speed_up := 1.0
 ## The path to a trained .onnx model file to use for inference (only needed for the 'Onnx Inference' control mode).
-@export var onnx_model_path := ""
+@export var onnx_model_path := "res://arctic_kart_model.onnx" # 
 ## Whether the inference will be deterministic (NOTE: Only applies to discrete actions in onnx inference mode)
 @export var deterministic_inference := true
 
