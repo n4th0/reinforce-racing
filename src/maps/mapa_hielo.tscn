@@ -22,13 +22,12 @@ script = ExtResource("3_qclqk")
 
 [node name="AIController3D" type="Node3D" parent="TestKart" unique_id=2028152321]
 script = ExtResource("4_vjg4u")
-control_mode = 3
-onnx_model_path = "res://arctic_kart.onnx"
+onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
 reset_after = 10000
 metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
 
 [node name="Sync" type="Node" parent="." unique_id=174687454]
 script = ExtResource("5_qclqk")
 control_mode = 2
-onnx_model_path = "res://arctic_kart.onnx"
+onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
 metadata/_custom_type_script = "uid://l63078dh8yk"

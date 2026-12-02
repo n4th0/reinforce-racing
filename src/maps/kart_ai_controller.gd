@@ -37,71 +37,71 @@ var _previous_progress: float = 0.0
 
 func _ready() -> void:
 
-    add_to_group("AGENT")
+	add_to_group("AGENT")
 
-    # Parent is the kart.
-    _kart = get_parent() as CharacterBody3D
+	# Parent is the kart.
+	_kart = get_parent() as CharacterBody3D
 
-    if _kart == null:
+	if _kart == null:
 
-        push_error(
+		push_error(
             "AIController3D must be child of CharacterBody3D."
-        )
+		)
 
-        return
+		return
 
-    # Find track.
-    _track = get_tree().get_first_node_in_group(
+	# Find track.
+	_track = get_tree().get_first_node_in_group(
         "pista"
-    ) as ArcticTrack
+	) as ArcticTrack
 
-    if _track == null:
+	if _track == null:
 
-        push_error(
+		push_error(
             "ArcticTrack not found in group 'pista'."
-        )
+		)
 
-        return
+		return
 
-    # --------------------------------------------------------------------------
-    # CONNECT KART SIGNALS
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# CONNECT KART SIGNALS
+	# --------------------------------------------------------------------------
 
-    if _kart.has_signal("lap_completed"):
+	if _kart.has_signal("lap_completed"):
 
-        if not _kart.lap_completed.is_connected(
-            _on_kart_lap_completed
-        ):
+		if not _kart.lap_completed.is_connected(
+			_on_kart_lap_completed
+		):
 
-            _kart.lap_completed.connect(
-                _on_kart_lap_completed
-            )
+			_kart.lap_completed.connect(
+				_on_kart_lap_completed
+			)
 
-    if _kart.has_signal("checkpoint_passed"):
+	if _kart.has_signal("checkpoint_passed"):
 
-        if not _kart.checkpoint_passed.is_connected(
-            _on_kart_checkpoint_passed
-        ):
+		if not _kart.checkpoint_passed.is_connected(
+			_on_kart_checkpoint_passed
+		):
 
-            _kart.checkpoint_passed.connect(
-                _on_kart_checkpoint_passed
-            )
+			_kart.checkpoint_passed.connect(
+				_on_kart_checkpoint_passed
+			)
 
-    # --------------------------------------------------------------------------
-    # CONNECT SENSOR
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# CONNECT SENSOR
+	# --------------------------------------------------------------------------
 
-    var sensor = _kart.get_node_or_null("KartSensor")
+	var sensor = _kart.get_node_or_null("KartSensor")
 
-    if sensor is Area3D:
+	if sensor is Area3D:
 
-        if not sensor.area_entered.is_connected(
-            _on_kart_sensor_area_entered
-        ):
+		if not sensor.area_entered.is_connected(
+			_on_kart_sensor_area_entered
+		):
 
-            sensor.area_entered.connect(
-                _on_kart_sensor_area_entered
-            )
+			sensor.area_entered.connect(
+				_on_kart_sensor_area_entered
+			)
 
 
 # ==============================================================================
@@ -110,26 +110,26 @@ func _ready() -> void:
 
 func reset() -> void:
 
-    super.reset()
+	super.reset()
 
-    _episode_steps = 0
-    _steps_without_progress = 0
+	_episode_steps = 0
+	_steps_without_progress = 0
 
-    reward = 0.0
+	reward = 0.0
 
-    if _kart:
+	if _kart:
 
-        _kart.reset_to_start()
+		_kart.reset_to_start()
 
-    if _track and _kart:
+	if _track and _kart:
 
-        _previous_progress = _track.get_progress(
-            _kart.global_position
-        )
+		_previous_progress = _track.get_progress(
+			_kart.global_position
+		)
 
-    else:
+	else:
 
-        _previous_progress = 0.0
+		_previous_progress = 0.0
 
 
 # ==============================================================================
@@ -138,141 +138,141 @@ func reset() -> void:
 
 func get_obs() -> Dictionary:
 
-    var obs: Array[float] = []
+	var obs: Array[float] = []
 
-    if _track == null or _kart == null:
-        return {"obs": obs}
+	if _track == null or _kart == null:
+		return {"obs": obs}
 
-    var track_length: float = _track.get_total_length()
+	var track_length: float = _track.get_total_length()
 
-    if track_length <= 0.0:
-        return {"obs": obs}
+	if track_length <= 0.0:
+		return {"obs": obs}
 
-    var info: Dictionary = _track.get_surface_info(
-        _kart.global_position
-    )
+	var info: Dictionary = _track.get_surface_info(
+		_kart.global_position
+	)
 
-    var speed: float = _kart._horizontal_vel.length()
+	var speed: float = _kart._horizontal_vel.length()
 
-    var max_speed: float = maxf(
-        _kart.max_speed,
-        0.1
-    )
+	var max_speed: float = maxf(
+		_kart.max_speed,
+		0.1
+	)
 
-    var progress: float = float(info["progress"])
+	var progress: float = float(info["progress"])
 
-    # --------------------------------------------------------------------------
-    # 1. LOOK-AHEAD TARGET
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# 1. LOOK-AHEAD TARGET
+	# --------------------------------------------------------------------------
 
-    var look_ahead_dist: float = 15.0 + (
-        speed / max_speed
-    ) * 25.0
+	var look_ahead_dist: float = 15.0 + (
+		speed / max_speed
+	) * 25.0
 
-    var look_ahead_progress: float = fposmod(
-        progress + look_ahead_dist / track_length,
-        1.0
-    )
+	var look_ahead_progress: float = fposmod(
+		progress + look_ahead_dist / track_length,
+		1.0
+	)
 
-    var look_ahead_frame: Dictionary = _track.sample_frame(
-        look_ahead_progress * track_length
-    )
+	var look_ahead_frame: Dictionary = _track.sample_frame(
+		look_ahead_progress * track_length
+	)
 
-    var goal_local: Vector3 = _kart.to_local(
-        look_ahead_frame["pos"]
-    )
+	var goal_local: Vector3 = _kart.to_local(
+		look_ahead_frame["pos"]
+	)
 
-    # --------------------------------------------------------------------------
-    # 2. HEADING ERROR
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# 2. HEADING ERROR
+	# --------------------------------------------------------------------------
 
-    var heading_error: float = atan2(
-        goal_local.x,
-        -goal_local.z
-    )
+	var heading_error: float = atan2(
+		goal_local.x,
+		-goal_local.z
+	)
 
-    # --------------------------------------------------------------------------
-    # 3. LOCAL VELOCITY
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# 3. LOCAL VELOCITY
+	# --------------------------------------------------------------------------
 
-    var local_velocity: Vector3 = (
-        _kart.global_transform.basis.inverse()
-        * _kart._horizontal_vel
-    )
+	var local_velocity: Vector3 = (
+		_kart.global_transform.basis.inverse()
+		* _kart._horizontal_vel
+	)
 
-    var lateral_velocity: float = (
-        local_velocity.x / max_speed
-    )
+	var lateral_velocity: float = (
+		local_velocity.x / max_speed
+	)
 
-    var forward_velocity: float = (
-        -local_velocity.z / max_speed
-    )
+	var forward_velocity: float = (
+		-local_velocity.z / max_speed
+	)
 
-    # --------------------------------------------------------------------------
-    # 4. BUILD OBSERVATIONS
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# 4. BUILD OBSERVATIONS
+	# --------------------------------------------------------------------------
 
-    # 01: Normalized speed.
-    obs.append(
-        clampf(speed / max_speed, 0.0, 1.5)
-    )
+	# 01: Normalized speed.
+	obs.append(
+		clampf(speed / max_speed, 0.0, 1.5)
+	)
 
-    # 02: Local target X.
-    obs.append(
-        clampf(goal_local.x / 30.0, -1.0, 1.0)
-    )
+	# 02: Local target X.
+	obs.append(
+		clampf(goal_local.x / 30.0, -1.0, 1.0)
+	)
 
-    # 03: Local target Z.
-    obs.append(
-        clampf(goal_local.z / 30.0, -1.0, 1.0)
-    )
+	# 03: Local target Z.
+	obs.append(
+		clampf(goal_local.z / 30.0, -1.0, 1.0)
+	)
 
-    # 04: Lateral track offset.
-    obs.append(
-        clampf(
-            float(info["lateral_offset"]) /
-            maxf(_track.get_total_half_width(), 0.1),
-            -1.0,
-            1.0
-        )
-    )
+	# 04: Lateral track offset.
+	obs.append(
+		clampf(
+			float(info["lateral_offset"]) /
+			maxf(_track.get_total_half_width(), 0.1),
+			-1.0,
+			1.0
+		)
+	)
 
-    # 05: Surface speed multiplier.
-    obs.append(
-        float(info["base_speed_multiplier"])
-    )
+	# 05: Surface speed multiplier.
+	obs.append(
+		float(info["base_speed_multiplier"])
+	)
 
-    # 06: Surface grip multiplier.
-    obs.append(
-        float(info["grip_multiplier"])
-    )
+	# 06: Surface grip multiplier.
+	obs.append(
+		float(info["grip_multiplier"])
+	)
 
-    # 07: Slippery surface.
-    obs.append(
-        1.0 if bool(info["on_slippery"]) else 0.0
-    )
+	# 07: Slippery surface.
+	obs.append(
+		1.0 if bool(info["on_slippery"]) else 0.0
+	)
 
-    # 08: Heading error sine.
-    obs.append(
-        sin(heading_error)
-    )
+	# 08: Heading error sine.
+	obs.append(
+		sin(heading_error)
+	)
 
-    # 09: Heading error cosine.
-    obs.append(
-        cos(heading_error)
-    )
+	# 09: Heading error cosine.
+	obs.append(
+		cos(heading_error)
+	)
 
-    # 10: Lateral velocity.
-    obs.append(
-        clampf(lateral_velocity, -1.0, 1.0)
-    )
+	# 10: Lateral velocity.
+	obs.append(
+		clampf(lateral_velocity, -1.0, 1.0)
+	)
 
-    # 11: Forward velocity.
-    obs.append(
-        clampf(forward_velocity, -1.0, 1.0)
-    )
+	# 11: Forward velocity.
+	obs.append(
+		clampf(forward_velocity, -1.0, 1.0)
+	)
 
-    return {"obs": obs}
+	return {"obs": obs}
 
 
 # ==============================================================================
@@ -281,19 +281,19 @@ func get_obs() -> Dictionary:
 
 func get_action_space() -> Dictionary:
 
-    return {
+	return {
 
-        "steer": {
-            "size": 1,
-            "action_type": "continuous"
-        },
+		"steer": {
+			"size": 1,
+			"action_type": "continuous"
+		},
 
-        "drive": {
-            "size": 1,
-            "action_type": "continuous"
-        }
+		"drive": {
+			"size": 1,
+			"action_type": "continuous"
+		}
 
-    }
+	}
 
 
 # ==============================================================================
@@ -302,35 +302,35 @@ func get_action_space() -> Dictionary:
 
 func set_action(action) -> void:
 
-    if _kart == null:
-        return
+	if _kart == null:
+		return
 
-    # --------------------------------------------------------------------------
-    # STEERING
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# STEERING
+	# --------------------------------------------------------------------------
 
-    var steer: float = clampf(
-        float(action["steer"][0]),
-        -1.0,
-        1.0
-    )
+	var steer: float = clampf(
+		float(action["steer"][0]),
+		-1.0,
+		1.0
+	)
 
-    # --------------------------------------------------------------------------
-    # LONGITUDINAL CONTROL
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# LONGITUDINAL CONTROL
+	# --------------------------------------------------------------------------
 
-    var drive: float = clampf(
-        float(action["drive"][0]),
-        -1.0,
-        1.0
-    )
+	var drive: float = clampf(
+		float(action["drive"][0]),
+		-1.0,
+		1.0
+	)
 
-    # --------------------------------------------------------------------------
-    # SEND ACTIONS TO KART
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# SEND ACTIONS TO KART
+	# --------------------------------------------------------------------------
 
-    _kart.ai_steer = steer
-    _kart.ai_drive = drive
+	_kart.ai_steer = steer
+	_kart.ai_drive = drive
 
 
 # ==============================================================================
@@ -339,119 +339,119 @@ func set_action(action) -> void:
 
 func get_reward() -> float:
 
-    _episode_steps += 1
+	_episode_steps += 1
 
-    if _track == null or _kart == null:
-        return 0.0
+	if _track == null or _kart == null:
+		return 0.0
 
-    var info: Dictionary = _track.get_surface_info(
-        _kart.global_position
-    )
+	var info: Dictionary = _track.get_surface_info(
+		_kart.global_position
+	)
 
-    var current_progress: float = float(
-        info["progress"]
-    )
+	var current_progress: float = float(
+		info["progress"]
+	)
 
-    var step_reward: float = 0.0
+	var step_reward: float = 0.0
 
-    # --------------------------------------------------------------------------
-    # 1. FORWARD PROGRESS
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# 1. FORWARD PROGRESS
+	# --------------------------------------------------------------------------
 
-    var progress_delta: float = (
-        current_progress - _previous_progress
-    )
+	var progress_delta: float = (
+		current_progress - _previous_progress
+	)
 
-    # Handle finish line wrap-around.
-    if progress_delta < -0.5:
-        progress_delta += 1.0
+	# Handle finish line wrap-around.
+	if progress_delta < -0.5:
+		progress_delta += 1.0
 
-    _previous_progress = current_progress
+	_previous_progress = current_progress
 
-    step_reward += (
-        progress_delta * PROGRESS_REWARD
-    )
+	step_reward += (
+		progress_delta * PROGRESS_REWARD
+	)
 
-    # --------------------------------------------------------------------------
-    # 2. LATERAL DEVIATION
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# 2. LATERAL DEVIATION
+	# --------------------------------------------------------------------------
 
-    var half_width: float = maxf(
-        _track.get_total_half_width(),
-        0.1
-    )
+	var half_width: float = maxf(
+		_track.get_total_half_width(),
+		0.1
+	)
 
-    var lateral_error: float = absf(
-        float(info["lateral_offset"])
-    ) / half_width
+	var lateral_error: float = absf(
+		float(info["lateral_offset"])
+	) / half_width
 
-    step_reward -= (
-        0.05 * pow(lateral_error, 2.0)
-    )
+	step_reward -= (
+		0.05 * pow(lateral_error, 2.0)
+	)
 
-    # --------------------------------------------------------------------------
-    # 3. FORWARD SPEED
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# 3. FORWARD SPEED
+	# --------------------------------------------------------------------------
 
-    var local_velocity: Vector3 = (
-        _kart.global_transform.basis.inverse()
-        * _kart._horizontal_vel
-    )
+	var local_velocity: Vector3 = (
+		_kart.global_transform.basis.inverse()
+		* _kart._horizontal_vel
+	)
 
-    var forward_speed: float = maxf(
-        -local_velocity.z,
-        0.0
-    )
+	var forward_speed: float = maxf(
+		-local_velocity.z,
+		0.0
+	)
 
-    var speed_ratio: float = clampf(
-        forward_speed / maxf(_kart.max_speed, 0.1),
-        0.0,
-        1.0
-    )
+	var speed_ratio: float = clampf(
+		forward_speed / maxf(_kart.max_speed, 0.1),
+		0.0,
+		1.0
+	)
 
-    step_reward += speed_ratio * 0.01
+	step_reward += speed_ratio * 0.01
 
-    # --------------------------------------------------------------------------
-    # 4. TIME PENALTY
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# 4. TIME PENALTY
+	# --------------------------------------------------------------------------
 
-    step_reward -= 0.002
+	step_reward -= 0.002
 
-    # --------------------------------------------------------------------------
-    # 5. STAGNATION DETECTION
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# 5. STAGNATION DETECTION
+	# --------------------------------------------------------------------------
 
-    if progress_delta <= 0.0001:
+	if progress_delta <= 0.0001:
 
-        _steps_without_progress += 1
+		_steps_without_progress += 1
 
-    else:
+	else:
 
-        _steps_without_progress = 0
+		_steps_without_progress = 0
 
-    if _steps_without_progress >= STAGNATION_LIMIT:
+	if _steps_without_progress >= STAGNATION_LIMIT:
 
-        step_reward -= 5.0
+		step_reward -= 5.0
 
-        done = true
+		done = true
 
-    # --------------------------------------------------------------------------
-    # 6. EVENT REWARDS
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# 6. EVENT REWARDS
+	# --------------------------------------------------------------------------
 
-    var event_reward: float = reward
+	var event_reward: float = reward
 
-    reward = 0.0
+	reward = 0.0
 
-    # --------------------------------------------------------------------------
-    # 7. TIME LIMIT
-    # --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# 7. TIME LIMIT
+	# --------------------------------------------------------------------------
 
-    if _episode_steps >= MAX_EPISODE_STEPS:
+	if _episode_steps >= MAX_EPISODE_STEPS:
 
-        done = true
+		done = true
 
-    return step_reward + event_reward
+	return step_reward + event_reward
 
 
 # ==============================================================================
@@ -459,15 +459,15 @@ func get_reward() -> float:
 # ==============================================================================
 
 func _on_kart_checkpoint_passed(
-    checkpoint_index: int
+	checkpoint_index: int
 ) -> void:
 
-    reward += CHECKPOINT_REWARD
+	reward += CHECKPOINT_REWARD
 
-    print(
-        "AI CHECKPOINT: ",
-        checkpoint_index
-    )
+	print(
+		"AI CHECKPOINT: ",
+		checkpoint_index
+	)
 
 
 # ==============================================================================
@@ -475,12 +475,12 @@ func _on_kart_checkpoint_passed(
 # ==============================================================================
 
 func _on_kart_sensor_area_entered(
-    area: Area3D
+	area: Area3D
 ) -> void:
 
-    if area.is_in_group("zona_turbo"):
+	if area.is_in_group("zona_turbo"):
 
-        reward += BOOST_REWARD
+		reward += BOOST_REWARD
 
 
 # ==============================================================================
@@ -488,15 +488,15 @@ func _on_kart_sensor_area_entered(
 # ==============================================================================
 
 func _on_kart_lap_completed(
-    lap_count: int
+	lap_count: int
 ) -> void:
 
-    print(
-        "AI COMPLETED LAP: ",
-        lap_count
-    )
+	print(
+		"AI COMPLETED LAP: ",
+		lap_count
+	)
 
-    reward += LAP_REWARD
+	reward += LAP_REWARD
 
-    # Completing one valid lap ends the episode.
-    done = true
+	# Completing one valid lap ends the episode.
+	done = true
