@@ -3,6 +3,7 @@ using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 using System.Collections.Generic;
 using System.Linq;
+using System;
 
 namespace GodotONNX
 {
@@ -25,14 +26,76 @@ namespace GodotONNX
 		/// <param name="Path"></param>
 		/// <param name="BatchSize"></param>
 		/// <returns>Returns the output size of the model</returns>
-		public int Initialize(string Path, int BatchSize)
+		/// public int Initialize(string Path, int BatchSize)
+		/// {
+		/// 	modelPath = Path;
+		/// 	batchSize = BatchSize;
+		/// 	SessionOpt = SessionConfigurator.MakeConfiguredSessionOptions();
+		/// 	session = LoadModel(modelPath);
+		/// 	return session.OutputMetadata["output"].Dimensions[1];
+		/// }
+
+public int Initialize(string Path, int BatchSize)
+{
+	try
+	{
+		GD.Print("[ONNX] Initialize started");
+		GD.Print($"[ONNX] Model path: {Path}");
+		GD.Print($"[ONNX] Batch size: {BatchSize}");
+
+		modelPath = Path;
+		batchSize = BatchSize;
+
+		GD.Print("[ONNX] Creating session options...");
+		SessionOpt = SessionConfigurator.MakeConfiguredSessionOptions();
+
+		GD.Print("[ONNX] Loading ONNX model...");
+		session = LoadModel(modelPath);
+
+		GD.Print("[ONNX] Model loaded successfully");
+
+		GD.Print("[ONNX] Reading output metadata...");
+		foreach (var output in session.OutputMetadata)
 		{
-			modelPath = Path;
-			batchSize = BatchSize;
-			SessionOpt = SessionConfigurator.MakeConfiguredSessionOptions();
-			session = LoadModel(modelPath);
-			return session.OutputMetadata["output"].Dimensions[1];
+			GD.Print($"[ONNX] Output: {output.Key}, shape: {string.Join(", ", output.Value.Dimensions)}");
 		}
+
+		if (!session.OutputMetadata.ContainsKey("output"))
+		{
+			GD.PushError("[ONNX] Output named 'output' was not found");
+			return -1;
+		}
+
+		var dimensions = session.OutputMetadata["output"].Dimensions;
+
+		if (dimensions.Length < 2)
+		{
+			GD.PushError("[ONNX] Output tensor has fewer than 2 dimensions");
+			return -1;
+		}
+
+		int outputSize = dimensions[1];
+
+		GD.Print($"[ONNX] Action output size: {outputSize}");
+		return outputSize;
+	}
+	catch (Exception e)
+{
+	GD.PrintErr("========== ONNX INITIALIZATION ERROR ==========");
+	GD.PrintErr($"Exception type: {e.GetType().FullName}");
+	GD.PrintErr($"Message: {e.Message}");
+	GD.PrintErr($"Stack trace:\n{e.StackTrace}");
+
+	if (e.InnerException != null)
+	{
+		GD.PrintErr($"Inner exception: {e.InnerException}");
+	}
+
+	GD.PrintErr("================================================");
+
+	return -1;
+}
+}
 
 
 		/// <include file='docs/ONNXInference.xml' path='docs/members[@name="ONNXInference"]/Run/*'/>
@@ -100,12 +163,47 @@ namespace GodotONNX
 		}
 		/// <include file='docs/ONNXInference.xml' path='docs/members[@name="ONNXInference"]/Load/*'/>
 		public InferenceSession LoadModel(string Path)
-		{
-			using Godot.FileAccess file = FileAccess.Open(Path, Godot.FileAccess.ModeFlags.Read);
-			byte[] model = file.GetBuffer((int)file.GetLength());
-			//file.Close(); file.Dispose(); //Close the file, then dispose the reference.
-			return new InferenceSession(model, SessionOpt); //Load the model
-		}
+{
+	GD.Print($"[ONNX] Opening model: {Path}");
+
+	using Godot.FileAccess file = Godot.FileAccess.Open(
+		Path,
+		Godot.FileAccess.ModeFlags.Read
+	);
+
+	if (file == null)
+	{
+		throw new Exception(
+			$"Could not open ONNX model: {Path}. Error: {Godot.FileAccess.GetOpenError()}"
+		);
+	}
+
+	long fileSize = (long)file.GetLength();
+
+	GD.Print($"[ONNX] Model file size: {fileSize} bytes");
+
+	if (fileSize <= 0)
+	{
+		throw new Exception("ONNX model file is empty");
+	}
+
+	byte[] model = file.GetBuffer((int)fileSize);
+
+	GD.Print($"[ONNX] Bytes loaded: {model.Length}");
+
+	if (model.Length != fileSize)
+	{
+		throw new Exception("Model file was not read completely");
+	}
+
+	GD.Print("[ONNX] Creating InferenceSession...");
+
+	var loadedSession = new InferenceSession(model, SessionOpt);
+
+	GD.Print("[ONNX] InferenceSession created successfully");
+
+	return loadedSession;
+}
 		public void FreeDisposables()
 		{
 			session.Dispose();

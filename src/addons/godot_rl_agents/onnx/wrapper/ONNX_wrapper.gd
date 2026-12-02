@@ -16,9 +16,47 @@ var action_means_only: bool
 var action_means_only_set: bool
 
 # Must provide the path to the model and the batch size
+#func _init(model_path, batch_size):
+#	inferencer = inferencer_script.new()
+#	action_output_size = inferencer.Initialize(model_path, batch_size)
+	
 func _init(model_path, batch_size):
+	print("\n========== ONNX INITIALIZATION ==========")
+	print("Model path: ", model_path)
+	print("File exists: ", FileAccess.file_exists(model_path))
+	print("Batch size: ", batch_size)
+
+	print("CSharp script: ", inferencer_script)
+
+	if inferencer_script == null:
+		push_error("ONNXInference.cs could not be loaded")
+		return
+
 	inferencer = inferencer_script.new()
-	action_output_size = inferencer.Initialize(model_path, batch_size)
+
+	print("Inferencer instance: ", inferencer)
+
+	if inferencer == null:
+		push_error("Could not instantiate ONNXInference")
+		return
+
+	var result = inferencer.Initialize(model_path, batch_size)
+
+	print("Initialize returned: ", result)
+	print("Result type: ", typeof(result))
+
+	if result == null:
+		push_error("ONNX Initialize returned NIL")
+		return
+
+	action_output_size = int(result)
+
+	print("Action output size: ", action_output_size)
+	print("========== ONNX READY ==========\n")
+
+
+
+
 
 # This function is the one that will be called from the game,
 # requires the observations as an Dictionary and the state_ins as an int
