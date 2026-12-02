@@ -20,6 +20,12 @@ var _lap_count: int = 0
 var _c_was_pressed: bool = false
 var _r_was_pressed: bool = false
 
+# --- AI Control (written by AIController3D via set_action) ---
+var ai_steer: float = 0.0      # -1 .. 1
+var ai_throttle: float = 0.0   #  0 .. 1
+var ai_brake: float = 0.0      #  0 .. 1
+var _ai_control_enabled: bool = false
+
 
 func _ready() -> void:
 	add_to_group("player")
@@ -47,6 +53,11 @@ func reset_to_start() -> void:
 	_boost_timer = 0.0
 	_active_boost_mult = 1.0
 	_checkpoints_hit.clear()
+	_lap_count = 0
+	# Also clear any pending AI actions so a fresh episode starts clean
+	ai_steer = 0.0
+	ai_throttle = 0.0
+	ai_brake = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -78,17 +89,27 @@ func _physics_process(delta: float) -> void:
 		if _boost_timer <= 0.0:
 			_active_boost_mult = 1.0
 
+	# --- Determine control source: keyboard (human) or AIController3D ---
 	var throttle: float = 0.0
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		throttle += 1.0
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		throttle -= 1.0
-
 	var steer: float = 0.0
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-		steer += 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		steer -= 1.0
+	var brake: float = 0.0
+
+	var ai_controller = get_node_or_null("AIController3D")
+	if ai_controller and ai_controller.control_mode != AIController3D.ControlModes.HUMAN:
+		_ai_control_enabled = true
+		throttle = ai_throttle
+		steer = ai_steer
+		brake = ai_brake
+	else:
+		_ai_control_enabled = false
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+			throttle += 1.0
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+			throttle -= 1.0
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+			steer += 1.0
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+			steer -= 1.0
 
 	var speed_mag: float = _horizontal_vel.length()
 	var turn_factor: float = clampf(speed_mag / 6.0, 0.25, 1.0)
@@ -100,13 +121,23 @@ func _physics_process(delta: float) -> void:
 
 	var target_max: float = max_speed * speed_mult * _active_boost_mult
 	var desired_vel: Vector3 = Vector3.ZERO
-	if throttle > 0.0:
-		desired_vel = forward_dir * target_max
+	if brake > 0.0:
+		# Active braking: target zero velocity to scrub speed
+		desired_vel = Vector3.ZERO
+	elif throttle > 0.0:
+		desired_vel = forward_dir * target_max * minf(throttle, 1.0)
 	elif throttle < 0.0:
-		desired_vel = -forward_dir * (target_max * 0.45)
+		desired_vel = -forward_dir * (target_max * 0.45) * minf(-throttle, 1.0)
 
 	# Grip controls how quickly velocity aligns with kart heading (low grip = icy drift!)
-	var accel_rate: float = (acceleration if throttle != 0.0 else brake_decel * 0.45) * grip_mult
+	var accel_rate: float
+	if brake > 0.0:
+		# Braking scales with how hard the brake is pressed (AI can feather it)
+		accel_rate = brake_decel * grip_mult * maxf(brake, 0.3)
+	elif throttle != 0.0:
+		accel_rate = acceleration * grip_mult
+	else:
+		accel_rate = brake_decel * 0.45 * grip_mult
 	_horizontal_vel = _horizontal_vel.move_toward(desired_vel, accel_rate * delta)
 
 	velocity.x = _horizontal_vel.x
@@ -222,8 +253,9 @@ func _update_hud(info: Dictionary) -> void:
 	elif bool(info["on_slippery"]):
 		status = "SLIPPERY ICE! (grip %.2f)" % float(info["grip_multiplier"])
 
+	var mode: String = "AI" if _ai_control_enabled else "PLAYER"
 	_hud_label.text = (
-		"ARCTIC KART TEST  |  WASD: Drive | C: Camera | R: Reset\n"
+		"ARCTIC KART [%s]  |  WASD: Drive | C: Camera | R: Reset\n" % mode
 		+ "Zone: %s (base x%.2f)  |  Status: %s\n" % [str(info["zone"]), float(info["base_speed_multiplier"]), status]
 		+ "Speed: %.1f m/s  |  Segment: %s  |  Slope: %.1f deg\n" % [_horizontal_vel.length(), str(info["segment_type"]), float(info["slope_angle_deg"])]
 		+ "Lateral Offset: %+.2f m  |  Progress: %.1f%%  |  CP: %d/%d  |  Laps: %d" % [

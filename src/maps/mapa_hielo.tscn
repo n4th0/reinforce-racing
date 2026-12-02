@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://c2urx2mbcjh3x" path="res://maps/track.gd" id="1_1pijk"]
 [ext_resource type="Script" uid="uid://rm4prwwvyrvl" path="res://maps/arctic_scenery.gd" id="2_vjg4u"]
 [ext_resource type="Script" uid="uid://cc2oy553478vf" path="res://maps/test_kart.gd" id="3_qclqk"]
+[ext_resource type="Script" uid="uid://dgrk2isap2y8h" path="res://maps/kart_ai_controller.gd" id="4_vjg4u"]
+[ext_resource type="Script" uid="uid://l63078dh8yk" path="res://addons/godot_rl_agents/sync.gd" id="5_qclqk"]
 
 [sub_resource type="Curve3D" id="Curve3D_2fbb2"]
 
@@ -17,3 +19,12 @@ script = ExtResource("2_vjg4u")
 
 [node name="TestKart" type="CharacterBody3D" parent="." unique_id=1372427080]
 script = ExtResource("3_qclqk")
+
+[node name="AIController3D" type="Node3D" parent="TestKart" unique_id=2028152321]
+script = ExtResource("4_vjg4u")
+control_mode = 2
+metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
+
+[node name="Sync" type="Node" parent="." unique_id=174687454]
+script = ExtResource("5_qclqk")
+metadata/_custom_type_script = "uid://l63078dh8yk"
