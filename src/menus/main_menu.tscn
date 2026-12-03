@@ -1,0 +1,108 @@
+[gd_scene format=3 uid="uid://dtpulhcy8i2dj"]
+
+[ext_resource type="Script" uid="uid://cqp2hwxom5udw" path="res://menus/main_menu.gd" id="1_8gy84"]
+
+[node name="MainMenu" type="Control" unique_id=786996147]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_8gy84")
+track_scene = "uid://ctjq4s7133h8y"
+
+[node name="Background" type="ColorRect" parent="." unique_id=635177568]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.039215688, 0.23921569, 0.36078432, 1)
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=709258663]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 60
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 60
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=755933290]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Title" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1770755549]
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "ReinforcedRacing"
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=198941129]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Start Race"
+
+[node name="OptionsButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=837414544]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Options"
+
+[node name="QuitButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=974231817]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Quit"
+
+[node name="OptionsPanel" type="PanelContainer" parent="." unique_id=1307128799]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="OptionsPanel" unique_id=445474434]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="OptionsTitle" type="Label" parent="OptionsPanel/VBoxContainer" unique_id=2129511208]
+layout_mode = 2
+text = "Options"
+horizontal_alignment = 1
+
+[node name="VolumeSlider" type="HSlider" parent="OptionsPanel/VBoxContainer" unique_id=544671329]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="FullscreenCheck" type="CheckButton" parent="OptionsPanel/VBoxContainer" unique_id=2072330779]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Fullscreen"
+
+[node name="BackButton" type="Button" parent="OptionsPanel/VBoxContainer" unique_id=817950300]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Back"

@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://ps72ku7dvamf"]
 
-[ext_resource type="Script" uid="uid://c2urx2mbcjh3x" path="res://maps/track.gd" id="1_1pijk"]
-[ext_resource type="Script" uid="uid://rm4prwwvyrvl" path="res://maps/arctic_scenery.gd" id="2_vjg4u"]
-[ext_resource type="Script" uid="uid://cc2oy553478vf" path="res://maps/test_kart.gd" id="3_qclqk"]
+[ext_resource type="Script" uid="uid://c2urx2mbcjh3x" path="res://maps/arctic map/track.gd" id="1_1pijk"]
+[ext_resource type="Script" uid="uid://rm4prwwvyrvl" path="res://maps/arctic map/arctic_scenery.gd" id="2_vjg4u"]
+[ext_resource type="Script" uid="uid://cc2oy553478vf" path="res://maps/arctic map/test_kart.gd" id="3_qclqk"]
 
 [sub_resource type="Curve3D" id="Curve3D_2fbb2"]
 
