@@ -10,10 +10,10 @@
 
 [node name="UnderwaterTownTrack" unique_id=1708072620 instance=ExtResource("1_3yanf")]
 
-[node name="CollisionShape3D" parent="Seabed/StaticBody3D" parent_id_path=PackedInt32Array(650692841) index="0" unique_id=947794272]
+[node name="CollisionShape3D" parent="Seabed/StaticBody3D" parent_id_path=PackedInt32Array(2073622314) index="0" unique_id=932060806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31430054, 0, 0.04193878)
 
-[node name="Checkpoint_05" parent="." index="16" unique_id=166276841]
+[node name="Checkpoint_05" parent="." index="16" unique_id=451881062]
 transform = Transform3D(-7.103573, 0, 0.18420777, 0, 3.5, 0, -5.526233, 0, -0.23678578, -98.139, 7.159, -52.163)
 
 [node name="Pista" type="Path3D" parent="." index="27" unique_id=736865274]
@@ -27,12 +27,11 @@ script = ExtResource("3_f6lnu")
 
 [node name="AIController3D" type="Node3D" parent="TestKart" index="0" unique_id=1110053399]
 script = ExtResource("4_v46j2")
-control_mode = 2
-onnx_model_path = "res://underwater_kart_200k.onnx"
+onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
 metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
 
 [node name="Sync" type="Node" parent="." index="29" unique_id=25697319]
 script = ExtResource("5_f6lnu")
-speed_up = 10.0
-onnx_model_path = "res://underwater_kart_200k.onnx"
+control_mode = 2
+onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
 metadata/_custom_type_script = "uid://l63078dh8yk"
