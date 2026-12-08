@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://b32y74cpe3clt"]
+
+[ext_resource type="PackedScene" uid="uid://dxa7t3h1gnkxe" path="res://maps/underwater/underwater_town_track (2).glb" id="1_3yanf"]
+[ext_resource type="Script" uid="uid://cefk6hnu17wxn" path="res://maps/underwater/race_track.gd" id="2_p1ywc"]
+[ext_resource type="Script" uid="uid://bxjbt2siair7f" path="res://maps/underwater/test_kart.gd" id="3_f6lnu"]
+[ext_resource type="Script" uid="uid://ccgnkr11fq03q" path="res://maps/underwater/kart_ai_controller.gd" id="4_v46j2"]
+[ext_resource type="Script" uid="uid://l63078dh8yk" path="res://addons/godot_rl_agents/sync.gd" id="5_f6lnu"]
+
+[sub_resource type="Curve3D" id="Curve3D_8bi56"]
+
+[node name="UnderwaterTownTrack" unique_id=1708072620 instance=ExtResource("1_3yanf")]
+
+[node name="CollisionShape3D" parent="Seabed/StaticBody3D" parent_id_path=PackedInt32Array(650692841) index="0" unique_id=947794272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31430054, 0, 0.04193878)
+
+[node name="Checkpoint_05" parent="." index="16" unique_id=166276841]
+transform = Transform3D(-7.103573, 0, 0.18420777, 0, 3.5, 0, -5.526233, 0, -0.23678578, -98.139, 7.159, -52.163)
+
+[node name="Pista" type="Path3D" parent="." index="27" unique_id=736865274]
+curve = SubResource("Curve3D_8bi56")
+script = ExtResource("2_p1ywc")
+imported_map_root = NodePath("..")
+num_checkpoints = 11
+
+[node name="TestKart" type="CharacterBody3D" parent="." index="28" unique_id=778858621]
+script = ExtResource("3_f6lnu")
+
+[node name="AIController3D" type="Node3D" parent="TestKart" index="0" unique_id=1110053399]
+script = ExtResource("4_v46j2")
+control_mode = 2
+onnx_model_path = "res://underwater_kart_200k.onnx"
+metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
+
+[node name="Sync" type="Node" parent="." index="29" unique_id=25697319]
+script = ExtResource("5_f6lnu")
+speed_up = 10.0
+onnx_model_path = "res://underwater_kart_200k.onnx"
+metadata/_custom_type_script = "uid://l63078dh8yk"
