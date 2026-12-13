@@ -4,6 +4,7 @@ extends AIController3D
 # CONFIGURATION
 # ==============================================================================
 
+
 const MAX_EPISODE_STEPS: int = 1200
 const STAGNATION_LIMIT: int = 60
 
@@ -22,7 +23,7 @@ const DRIVE_FLIP_PENALTY: float = 0.04
 # ==============================================================================
 
 var _kart: CharacterBody3D
-var _track: RaceTrack
+var _track: Node = null
 
 # ==============================================================================
 # EPISODE TRACKING
@@ -37,6 +38,22 @@ var _pending_episode_reset: bool = false
 var _prev_steer: float = 0.0
 var _prev_drive: float = 0.0
 
+@export var lane_weave_width: float = 1.6      # Max meters left/right from centerline
+@export var lane_weave_speed: float = 0.45     # How fast a kart shifts its preferred line
+@export var steer_noise_amp: float = 0.04      # Subtle steering variation [-0.08, 0.08]
+@export var drive_noise_amp: float = 0.03     # Subtle throttle variation [-0.06, 0.06]
+
+var _rng := RandomNumberGenerator.new()
+var _lane_phase: float = 0.0
+var _lane_freq_mult: float = 1.0
+var _personality_time: float = 0.0
+
+var _steer_noise_target: float = 0.0
+var _steer_noise_current: float = 0.0
+var _drive_noise_target: float = 0.0
+var _drive_noise_current: float = 0.0
+var _noise_timer: float = 0.0
+
 
 # ==============================================================================
 # READY
@@ -46,9 +63,19 @@ func _ready() -> void:
 
 	super._ready()
 
-	add_to_group("AGENT")
+	if _kart == null:
+		_kart = get_parent() as CharacterBody3D
 
-	_kart = get_parent() as CharacterBody3D
+	# If parent kart is marked as human player, do not register as an RL agent
+	if _kart and ("is_player" in _kart) and _kart.is_player:
+		set_physics_process(false)
+		return
+
+	add_to_group("AGENT")
+	
+	_rng.randomize()
+	_lane_phase = _rng.randf() * TAU
+	_lane_freq_mult = _rng.randf_range(0.75, 1.35)
 
 	if _kart == null:
 
@@ -60,12 +87,12 @@ func _ready() -> void:
 
 	_track = get_tree().get_first_node_in_group(
 		"pista"
-	) as RaceTrack
+	)
 
 	if _track == null:
 
 		push_error(
-			"RaceTrack not found in group 'pista'."
+			"ArcticTrack not found in group 'pista'."
 		)
 
 		return
@@ -129,7 +156,7 @@ func reset() -> void:
 	_prev_steer = 0.0
 	_prev_drive = 0.0
 
-	if _kart:
+	if _kart and control_mode != ControlModes.ONNX_INFERENCE:
 
 		_kart.reset_to_start()
 
@@ -149,13 +176,14 @@ func reset() -> void:
 
 		_previous_progress = 0.0
 
-	print(
-		"AI RESET | prev_progress=",
-		snappedf(_previous_progress, 0.0001)
-	)
-
 
 func _finish_episode(reason: String) -> void:
+
+	if control_mode == ControlModes.ONNX_INFERENCE:
+		# During inference racing, keep racing instead of resetting laps/position
+		_episode_steps = 0
+		_steps_without_progress = 0
+		return
 
 	done = true
 	_pending_episode_reset = true
@@ -209,8 +237,35 @@ func get_obs() -> Dictionary:
 		look_ahead_progress * track_length
 	)
 
+	var max_safe_lane: float = maxf(_track.get_total_half_width() - 2.2, 0.5)
+
+	# Nudge preferred lane sideways if another kart is close ahead to set up an overtake
+	var overtake_shift: float = 0.0
+	for group_name: String in ["player", "ai_kart"]:
+		for other: Node in get_tree().get_nodes_in_group(group_name):
+			if other == _kart or not (other is Node3D):
+				continue
+			var rel_pos: Vector3 = _kart.to_local((other as Node3D).global_position)
+			# rel_pos.z < 0 means ahead in Godot's local space
+			if rel_pos.z < -1.5 and rel_pos.z > -16.0 and absf(rel_pos.x) < 3.5:
+				# Pass on whichever side has more room
+				overtake_shift = 2.6 if rel_pos.x < 0.0 else -2.6
+				break
+		if overtake_shift != 0.0:
+			break
+
+	var desired_lane: float = (
+		sin(_personality_time * lane_weave_speed * _lane_freq_mult + _lane_phase) * lane_weave_width
+		+ overtake_shift
+	)
+	desired_lane = clampf(desired_lane, -max_safe_lane, max_safe_lane)
+
+	var target_world: Vector3 = (look_ahead_frame["pos"] as Vector3) + (look_ahead_frame["right"] as Vector3) * desired_lane
+	desired_lane = clampf(desired_lane, -max_safe_lane, max_safe_lane)
+
+
 	var goal_local: Vector3 = _kart.to_local(
-		look_ahead_frame["pos"]
+		target_world
 	)
 
 	# --------------------------------------------------------------------------
@@ -295,17 +350,17 @@ func set_action(action) -> void:
 		return
 
 	var steer: float = clampf(
-		float(action["steer"][0]),
+		float(action["steer"][0]) + _steer_noise_current,
 		-1.0,
 		1.0
 	)
 
 	var drive: float = clampf(
-		float(action["drive"][0]),
+		float(action["drive"][0]) + _drive_noise_current,
 		-1.0,
 		1.0
 	)
-	print("ONNX ACTION | steer=", snappedf(steer, 0.001), " drive=", snappedf(drive, 0.001))
+
 	_kart.ai_steer = steer
 	_kart.ai_drive = drive
 
@@ -492,3 +547,16 @@ func _on_kart_lap_completed(
 	reward += LAP_REWARD
 
 	_finish_episode("AI COMPLETED LAP %d" % lap_count)
+	
+
+func _physics_process(delta: float) -> void:
+	_personality_time += delta
+	_noise_timer -= delta
+
+	if _noise_timer <= 0.0:
+		_noise_timer = _rng.randf_range(0.35, 0.85)
+		_steer_noise_target = _rng.randf_range(-steer_noise_amp, steer_noise_amp)
+		_drive_noise_target = _rng.randf_range(-drive_noise_amp, drive_noise_amp)
+
+	_steer_noise_current = lerpf(_steer_noise_current, _steer_noise_target, clampf(delta * 4.0, 0.0, 1.0))
+	_drive_noise_current = lerpf(_drive_noise_current, _drive_noise_target, clampf(delta * 4.0, 0.0, 1.0))

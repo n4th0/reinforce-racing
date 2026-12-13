@@ -2,10 +2,9 @@
 
 [ext_resource type="Script" uid="uid://c2urx2mbcjh3x" path="res://maps/arctic/track.gd" id="1_1pijk"]
 [ext_resource type="Script" uid="uid://rm4prwwvyrvl" path="res://maps/arctic/arctic_scenery.gd" id="2_vjg4u"]
-[ext_resource type="Script" uid="uid://cc2oy553478vf" path="res://maps/arctic/test_kart.gd" id="3_qclqk"]
-[ext_resource type="Script" uid="uid://dgrk2isap2y8h" path="res://maps/arctic/kart_ai_controller.gd" id="4_vjg4u"]
+[ext_resource type="Script" uid="uid://cc2oy553478vf" path="res://kart_scripts/test_kart.gd" id="3_qclqk"]
+[ext_resource type="Script" uid="uid://dgrk2isap2y8h" path="res://kart_scripts/kart_ai_controller.gd" id="4_vjg4u"]
 [ext_resource type="Script" uid="uid://l63078dh8yk" path="res://addons/godot_rl_agents/sync.gd" id="5_qclqk"]
-
 
 [sub_resource type="Curve3D" id="Curve3D_2fbb2"]
 
@@ -18,17 +17,42 @@ script = ExtResource("1_1pijk")
 [node name="ArcticScene" type="Node3D" parent="." unique_id=743268255]
 script = ExtResource("2_vjg4u")
 
-[node name="TestKart" type="CharacterBody3D" parent="." unique_id=1372427080]
+[node name="PlayerKart" type="CharacterBody3D" parent="." unique_id=1372427080]
 script = ExtResource("3_qclqk")
-
-[node name="AIController3D" type="Node3D" parent="TestKart" unique_id=2028152321]
-script = ExtResource("4_vjg4u")
-onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
-reset_after = 10000
-metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
+is_player = true
 
 [node name="Sync" type="Node" parent="." unique_id=174687454]
 script = ExtResource("5_qclqk")
 control_mode = 2
 onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
 metadata/_custom_type_script = "uid://l63078dh8yk"
+
+[node name="AIKart" type="CharacterBody3D" parent="." unique_id=1910570527]
+script = ExtResource("3_qclqk")
+grid_slot = 1
+
+[node name="AIController3D" type="Node3D" parent="AIKart" unique_id=1972754203]
+script = ExtResource("4_vjg4u")
+onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
+reset_after = 10000
+metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
+
+[node name="AIKart2" type="CharacterBody3D" parent="." unique_id=543379681]
+script = ExtResource("3_qclqk")
+grid_slot = 2
+
+[node name="AIController3D" type="Node3D" parent="AIKart2" unique_id=639795610]
+script = ExtResource("4_vjg4u")
+onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
+reset_after = 10000
+metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
+
+[node name="AIKart3" type="CharacterBody3D" parent="." unique_id=1900650351]
+script = ExtResource("3_qclqk")
+grid_slot = 3
+
+[node name="AIController3D" type="Node3D" parent="AIKart3" unique_id=1387460424]
+script = ExtResource("4_vjg4u")
+onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
+reset_after = 10000
+metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
