@@ -12,6 +12,10 @@ extends CharacterBody3D
 @export var ai_rubberband_max_gap: float = 0.2
 @export var is_player: bool = false
 @export var grid_slot: int = 0
+## Character + kart shown on this kart (see res://datos/pilotos/).
+@export var piloto_def: PilotoDef = preload("res://datos/pilotos/pingu.tres")
+## Minimum speed (m/s) at which hitting a wall plays the "golpe" reaction.
+@export var golpe_min_speed: float = 8.0
 
 @export var ai_catchup_max_boost: float = 6     # Strong catch-up speed when behind the player
 @export var ai_catchup_accel_mult: float = 5    # Extra corner-exit acceleration when behind
@@ -93,6 +97,13 @@ var _esc_was_pressed: bool = false
 var _c_was_pressed: bool = false
 var _r_was_pressed: bool = false
 var _looking_back: bool = false
+
+# ==============================================================================
+# VISUALS (character + kart model, see res://pilotos/piloto.gd)
+# ==============================================================================
+
+var _piloto: Piloto = null
+var _golpe_cooldown: float = 0.0
 
 # ==============================================================================
 # AI CONTROL
@@ -201,6 +212,9 @@ func reset_to_start() -> void:
 
 	if _finish_panel:
 		_finish_panel.hide()
+
+	if _piloto:
+		_piloto.volver_al_coche()
 
 
 func reset_entire_race() -> void:
@@ -474,6 +488,9 @@ func _physics_process(delta: float) -> void:
 
 		velocity.y = -1.0
 
+	var was_on_floor: bool = is_on_floor()
+	var speed_before_move: float = _horizontal_vel.length()
+
 	move_and_slide()
 
 	_horizontal_vel = Vector3(
@@ -481,6 +498,8 @@ func _physics_process(delta: float) -> void:
 		0.0,
 		velocity.z
 	)
+
+	_update_visual(steer, drive, info, was_on_floor, speed_before_move, delta)
 
 	if is_player:
 		_update_hud(info)
@@ -508,6 +527,9 @@ func _on_sensor_area_entered(area: Area3D) -> void:
 
 		if is_on_floor():
 			velocity.y = jump_imp
+
+		if _piloto:
+			_piloto.evento("turbo")
 
 	elif area.is_in_group("checkpoint"):
 
@@ -575,27 +597,33 @@ func _build_kart_visuals_and_collider() -> void:
 	sensor.area_entered.connect(_on_sensor_area_entered)
 	add_child(sensor)
 
-	var body_mi := MeshInstance3D.new()
-	var bmesh := BoxMesh.new()
-	bmesh.size = Vector3(1.5, 0.55, 2.4)
-	body_mi.mesh = bmesh
-	body_mi.position = Vector3(0.0, 0.45, 0.0)
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = Color(0.92, 0.16, 0.22) if is_player else Color(0.18, 0.55, 0.92)
-	bmat.roughness = 0.35
-	body_mi.material_override = bmat
-	add_child(body_mi)
+	# Character + kart model. piloto.tscn turns the Blender model (+Z forward) to face -Z.
+	_piloto = preload("res://pilotos/piloto.tscn").instantiate() as Piloto
+	_piloto.name = "Visual"
+	# Set before add_child: Piloto builds the model in _ready().
+	_piloto.definicion = piloto_def
+	add_child(_piloto)
 
-	var driver := MeshInstance3D.new()
-	var pmesh := CapsuleMesh.new()
-	pmesh.radius = 0.38
-	pmesh.height = 1.1
-	driver.mesh = pmesh
-	driver.position = Vector3(0.0, 1.05, 0.15)
-	var pmat := StandardMaterial3D.new()
-	pmat.albedo_color = Color(0.10, 0.12, 0.18)
-	driver.material_override = pmat
-	add_child(driver)
+
+# Feeds the driving animations and triggers the reactions. Called every physics frame.
+func _update_visual(steer: float, drive: float, info: Dictionary, was_on_floor: bool, speed_before_move: float, delta: float) -> void:
+	if _piloto == null:
+		return
+
+	var forward_dir: Vector3 = -global_transform.basis.z
+	forward_dir.y = 0.0
+	var forward_speed: float = _horizontal_vel.dot(forward_dir.normalized()) if forward_dir.length_squared() > 0.0001 else 0.0
+
+	_piloto.set_inputs(steer, drive, forward_speed, delta)
+	_piloto.set_derrape(not info.is_empty() and bool(info["on_slippery"]))
+
+	if not was_on_floor and is_on_floor():
+		_piloto.evento("aterrizar")
+
+	_golpe_cooldown = maxf(0.0, _golpe_cooldown - delta)
+	if is_on_wall() and speed_before_move >= golpe_min_speed and _golpe_cooldown <= 0.0:
+		_piloto.evento("golpe")
+		_golpe_cooldown = 0.8
 
 
 # ==============================================================================
@@ -832,6 +860,9 @@ func receive_race_ended() -> void:
 
 	if _finish_panel:
 		_finish_panel.show()
+
+	if _piloto:
+		_piloto.cinematica("cin_victoria" if displayed_place == 1 else "cin_derrota")
 
 
 func _apply_ai_stability_assist(info: Dictionary) -> float:
