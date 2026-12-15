@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://pilotos/prueba_piloto.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://pilotos/piloto.tscn" id="2_piloto"]
+[ext_resource type="Resource" path="res://datos/roster.tres" id="3_roster"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.55, 0.68, 0.85, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.88, 0.97, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_1"]
+size = Vector2(14, 14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+albedo_color = Color(0.86, 0.91, 0.97, 1)
+roughness = 0.9
+
+[node name="PruebaPiloto" type="Node3D"]
+script = ExtResource("1_script")
+roster = ExtResource("3_roster")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+shadow_enabled = true
+
+[node name="Suelo" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_1")
+surface_material_override/0 = SubResource("StandardMaterial3D_1")
+
+[node name="Piloto" parent="." instance=ExtResource("2_piloto")]
+
+[node name="Camara" type="Camera3D" parent="."]
+current = true
+fov = 55.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Texto" type="Label" parent="HUD"]
+offset_left = 14.0
+offset_top = 12.0
+theme_override_colors/font_color = Color(0.08, 0.1, 0.16, 1)

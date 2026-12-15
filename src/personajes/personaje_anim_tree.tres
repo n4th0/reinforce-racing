@@ -1,0 +1,142 @@
+[gd_resource type="AnimationNodeBlendTree" format=3]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gy4ml"]
+animation = &"aterrizar"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_csnt2"]
+animation = &"cin_caminar"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2omem"]
+animation = &"cin_derrota"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_51jrn"]
+animation = &"cin_saludo"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kpgbh"]
+animation = &"cin_victoria"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hi1ho"]
+animation = &"derrapar"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2nkdn"]
+animation = &"golpe"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_87yy7"]
+animation = &"parpadeo"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_bli60"]
+animation = &"turbo"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_fwebh"]
+fadein_time = 0.05
+fadeout_time = 0.15
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_s5d3n"]
+animation = &"conducir"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_n6dun"]
+animation = &"girar_izq"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_a31qe"]
+animation = &"girar_der"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2ft4v"]
+animation = &"acelerar"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4i0w2"]
+animation = &"frenar"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_880yj"]
+x_label = "giro"
+y_label = "acelerador"
+blend_point_0/node = SubResource("AnimationNodeAnimation_s5d3n")
+blend_point_0/pos = Vector2(0, 0)
+blend_point_0/name = &"conducir"
+blend_point_1/node = SubResource("AnimationNodeAnimation_n6dun")
+blend_point_1/pos = Vector2(1, 0)
+blend_point_1/name = &"girar_izq"
+blend_point_2/node = SubResource("AnimationNodeAnimation_a31qe")
+blend_point_2/pos = Vector2(-1, 0)
+blend_point_2/name = &"girar_der"
+blend_point_3/node = SubResource("AnimationNodeAnimation_2ft4v")
+blend_point_3/pos = Vector2(0, 1)
+blend_point_3/name = &"acelerar"
+blend_point_4/node = SubResource("AnimationNodeAnimation_4i0w2")
+blend_point_4/pos = Vector2(0, -1)
+blend_point_4/name = &"frenar"
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_tqc3p"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_s8msc"]
+fadein_time = 0.05
+fadeout_time = 0.15
+
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_ikhhn"]
+xfade_time = 0.25
+input_0/name = "conduccion"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "cin_victoria"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+input_2/name = "cin_derrota"
+input_2/auto_advance = false
+input_2/break_loop_at_end = false
+input_2/reset = true
+input_3/name = "cin_saludo"
+input_3/auto_advance = false
+input_3/break_loop_at_end = false
+input_3/reset = true
+input_4/name = "cin_caminar"
+input_4/auto_advance = false
+input_4/break_loop_at_end = false
+input_4/reset = true
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_wvjwn"]
+filter_enabled = true
+filters = ["Rig/Skeleton3D:ojo.L", "Rig/Skeleton3D:ojo.R"]
+autorestart = true
+autorestart_delay = 2.5
+autorestart_random_delay = 2.0
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_pmpiv"]
+fadein_time = 0.05
+fadeout_time = 0.15
+
+[resource]
+nodes/output/position = Vector2(1840, 60)
+nodes/conduccion/node = SubResource("AnimationNodeBlendSpace2D_880yj")
+nodes/conduccion/position = Vector2(0, 0)
+nodes/anim_derrapar/node = SubResource("AnimationNodeAnimation_hi1ho")
+nodes/anim_derrapar/position = Vector2(0, 220)
+nodes/derrape/node = SubResource("AnimationNodeBlend2_tqc3p")
+nodes/derrape/position = Vector2(260, 60)
+nodes/anim_turbo/node = SubResource("AnimationNodeAnimation_bli60")
+nodes/anim_turbo/position = Vector2(380, 260)
+nodes/turbo/node = SubResource("AnimationNodeOneShot_pmpiv")
+nodes/turbo/position = Vector2(520, 60)
+nodes/anim_golpe/node = SubResource("AnimationNodeAnimation_2nkdn")
+nodes/anim_golpe/position = Vector2(640, 260)
+nodes/golpe/node = SubResource("AnimationNodeOneShot_s8msc")
+nodes/golpe/position = Vector2(780, 60)
+nodes/anim_aterrizar/node = SubResource("AnimationNodeAnimation_gy4ml")
+nodes/anim_aterrizar/position = Vector2(900, 260)
+nodes/aterrizar/node = SubResource("AnimationNodeOneShot_fwebh")
+nodes/aterrizar/position = Vector2(1040, 60)
+nodes/modo/node = SubResource("AnimationNodeTransition_ikhhn")
+nodes/modo/position = Vector2(1300, 60)
+nodes/anim_cin_victoria/node = SubResource("AnimationNodeAnimation_kpgbh")
+nodes/anim_cin_victoria/position = Vector2(1140, 330)
+nodes/anim_cin_derrota/node = SubResource("AnimationNodeAnimation_2omem")
+nodes/anim_cin_derrota/position = Vector2(1140, 440)
+nodes/anim_cin_saludo/node = SubResource("AnimationNodeAnimation_51jrn")
+nodes/anim_cin_saludo/position = Vector2(1140, 550)
+nodes/anim_cin_caminar/node = SubResource("AnimationNodeAnimation_csnt2")
+nodes/anim_cin_caminar/position = Vector2(1140, 660)
+nodes/anim_parpadeo/node = SubResource("AnimationNodeAnimation_87yy7")
+nodes/anim_parpadeo/position = Vector2(1420, 300)
+nodes/parpadeo/node = SubResource("AnimationNodeOneShot_wvjwn")
+nodes/parpadeo/position = Vector2(1580, 60)
+node_connections = [&"output", 0, &"parpadeo", &"derrape", 0, &"conduccion", &"derrape", 1, &"anim_derrapar", &"turbo", 0, &"derrape", &"turbo", 1, &"anim_turbo", &"golpe", 0, &"turbo", &"golpe", 1, &"anim_golpe", &"aterrizar", 0, &"golpe", &"aterrizar", 1, &"anim_aterrizar", &"modo", 0, &"aterrizar", &"modo", 1, &"anim_cin_victoria", &"modo", 2, &"anim_cin_derrota", &"modo", 3, &"anim_cin_saludo", &"modo", 4, &"anim_cin_caminar", &"parpadeo", 0, &"modo", &"parpadeo", 1, &"anim_parpadeo"]

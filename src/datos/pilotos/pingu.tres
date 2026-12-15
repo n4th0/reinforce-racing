@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PilotoDef" format=3]
+
+[ext_resource type="PackedScene" path="res://coches/coche_pingu.tscn" id="1_4q8u5"]
+[ext_resource type="PackedScene" path="res://personajes/pingu.tscn" id="2_yw67l"]
+[ext_resource type="Script" path="res://datos/piloto_def.gd" id="3_0575r"]
+
+[resource]
+script = ExtResource("3_0575r")
+nombre = "Pingu"
+personaje = ExtResource("2_yw67l")
+coche = ExtResource("1_4q8u5")

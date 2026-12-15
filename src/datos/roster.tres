@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Roster" format=3]
+
+[ext_resource type="Script" path="res://datos/piloto_def.gd" id="1_bypc0"]
+[ext_resource type="Resource" path="res://datos/pilotos/pingu.tres" id="2_q7lss"]
+[ext_resource type="Script" path="res://datos/roster.gd" id="3_kh3gx"]
+
+[resource]
+script = ExtResource("3_kh3gx")
+pilotos = Array[ExtResource("1_bypc0")]([ExtResource("2_q7lss")])
