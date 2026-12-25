@@ -72,6 +72,7 @@ func _ready() -> void:
 		return
 
 	add_to_group("AGENT")
+	onnx_model_path = Etapas.modelo_actual()
 	
 	_rng.randomize()
 	_lane_phase = _rng.randf() * TAU
@@ -146,7 +147,6 @@ func reset() -> void:
 
 	super.reset()
 
-	set_done_false()
 	zero_reward()
 
 	_episode_steps = 0
@@ -400,6 +400,8 @@ func get_reward() -> float:
 
 	if progress_delta < -0.5:
 		progress_delta += 1.0
+	elif progress_delta > 0.5:
+		progress_delta -= 1.0
 
 	_previous_progress = current_progress
 
