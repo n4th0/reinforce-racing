@@ -11,9 +11,8 @@ config_version=5
 [application]
 
 config/name="KartMapas"
-run/main_scene="uid://ps72ku7dvamf"
+run/main_scene="res://menus/main_menu.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
-config/icon="res://icon.svg"
 
 [display]
 
