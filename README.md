@@ -1,6 +1,6 @@
 # Reinforce Racing
 
-Kart de carreras en un circuito helado (**Godot 4.7 .NET / C#**) controlado por un agente entrenado con **aprendizaje por refuerzo (PPO)** usando [Godot RL Agents](https://github.com/edbeeching/godot_rl_agents) y **Stable-Baselines3**. El modelo entrenado se exporta a **ONNX** y se ejecuta dentro de Godot con **ONNX Runtime** (C#).
+Kart de carreras en un circuito helado (**Godot 4.8 .NET / C#**) controlado por un agente entrenado con **aprendizaje por refuerzo (PPO)** usando [Godot RL Agents](https://github.com/edbeeching/godot_rl_agents) y **Stable-Baselines3**. El modelo entrenado se exporta a **ONNX** y se ejecuta dentro de Godot con **ONNX Runtime** (C#).
 
 ```
 Godot (.NET)  <──── TCP (godot-rl) ────>  Python (Stable-Baselines3 · PPO)
@@ -33,7 +33,7 @@ Godot (.NET)  <──── TCP (godot-rl) ────>  Python (Stable-Baselin
 reinforce-racing/
 ├── LICENSE
 └── src/                                  ← raíz del proyecto Godot (project.godot)
-    ├── KartMapas.csproj / KartMapas.sln  ← proyecto C# (Godot.NET.Sdk 4.7.2, net8.0)
+    ├── KartMapas.csproj / KartMapas.sln  ← proyecto C# (Godot.NET.Sdk 4.8.0, net10.0)
     ├── project.godot
     ├── environment.yml                   ← entorno conda de Python (kart-onnx)
     ├── export_presets.cfg                ← preset de exportación Linux
@@ -58,8 +58,8 @@ reinforce-racing/
 
 | Componente | Versión | Notas |
 |---|---|---|
-| **Godot Engine – .NET** | **4.7.2** (versión *.NET*, no la estándar) | El proyecto usa `Godot.NET.Sdk/4.7.2` y la feature `C#` |
-| **.NET SDK** | **8.0** | `TargetFramework = net8.0` |
+| **Godot Engine – .NET** | **4.8** (versión *.NET*, no la estándar) | El proyecto usa `Godot.NET.Sdk/4.8.0` y la feature `C#` |
+| **.NET SDK** | **10.0** | `TargetFramework = net10.0` |
 | **Python** | **3.11** | Definido en `environment.yml` |
 | **Conda** (Miniconda/Anaconda) | cualquiera reciente | Recomendado para recrear el entorno exacto |
 | `Microsoft.ML.OnnxRuntime` | 1.20.1 | Paquete NuGet, se restaura solo al compilar |
@@ -80,7 +80,7 @@ cd reinforce-racing/src
 
 (o descomprime `reinforce-racing.zip` y entra en la carpeta `reinforce-racing/src`).
 
-### 2. Instalar el SDK de .NET 8
+### 2. Instalar el SDK de .NET 10
 
 Comprueba si ya lo tienes:
 
@@ -88,23 +88,23 @@ Comprueba si ya lo tienes:
 dotnet --list-sdks
 ```
 
-Si no aparece una versión `8.x`, instálalo (Ubuntu/Debian):
+Si no aparece una versión `10.x`, instálalo (Ubuntu/Debian):
 
 ```bash
 sudo apt update
-sudo apt install -y dotnet-sdk-8.0
+sudo apt install -y dotnet-sdk-10.0
 ```
 
-En Windows/macOS usa el instalador oficial: <https://dotnet.microsoft.com/download/dotnet/8.0>.
+En Windows/macOS usa el instalador oficial: <https://dotnet.microsoft.com/download/dotnet/10.0>.
 
-### 3. Instalar Godot 4.7.2 (.NET)
+### 3. Instalar Godot 4.8 (.NET)
 
-1. Descarga **Godot 4.7.2 – .NET** desde <https://godotengine.org/download/>.
+1. Descarga **Godot 4.8 – .NET** desde <https://godotengine.org/download/>.
 2. Descomprime y (en Linux) dale permisos:
    ```bash
-   chmod +x Godot_v4.7.2-stable_mono_linux.x86_64   # el nombre puede variar según tu descarga
+   chmod +x Godot_v4.8-stable_mono_linux.x86_64   # el nombre puede variar según tu descarga
    ```
-3. *(Solo si vas a exportar el juego)* instala las **plantillas de exportación .NET 4.7.2** desde `Editor → Administrar plantillas de exportación`.
+3. *(Solo si vas a exportar el juego)* instala las **plantillas de exportación .NET 4.8** desde `Editor → Administrar plantillas de exportación`.
 
 ### 4. Crear el entorno de Python con las librerías del proyecto
 
@@ -157,7 +157,7 @@ pip install godot-rl==0.8.2 stable-baselines3==2.4.0 gymnasium==1.0.0 \
 
 ## Abrir el proyecto en Godot
 
-1. Ejecuta **Godot .NET 4.7.2** → `Importar` → selecciona `src/project.godot`.
+1. Ejecuta **Godot .NET 4.8** → `Importar` → selecciona `src/project.godot`.
 2. Compila el código C# (restaura `Microsoft.ML.OnnxRuntime` desde NuGet, hace falta internet la primera vez). Cualquiera de estas dos formas:
    - Botón del **martillo** (*Build*) arriba a la derecha en el editor, o
    - Desde terminal:
@@ -317,7 +317,7 @@ chmod +x ice-v2.sh ice-v2.x86_64
 
 El preset **Linux** ya está definido en `export_presets.cfg` (salida `exports/ice-v2.x86_64`).
 
-1. Instala las plantillas de exportación **.NET 4.7.2** (`Editor → Administrar plantillas de exportación`).
+1. Instala las plantillas de exportación **.NET 4.8** (`Editor → Administrar plantillas de exportación`).
 2. Pon el nodo `Sync` en el modo que necesites (`Training` para entrenar con `--env_path`, `Onnx Inference` para jugar con la IA).
 3. `Proyecto → Exportar… → Linux → Exportar proyecto` (desmarca *Exportar con depuración* si quieres la versión *release*).
 
@@ -372,7 +372,7 @@ Se generan `ice-v2.x86_64`, `ice-v2.pck`, `ice-v2.sh` y la carpeta `data_KartMap
 
 | Problema | Solución |
 |---|---|
-| Godot no compila / aparece error de C# | Usa la versión **.NET** de Godot 4.7.2 y el SDK de .NET 8. Ejecuta `dotnet build` en `src/` |
+| Godot no compila / aparece error de C# | Usa la versión **.NET** de Godot 4.8 y el SDK de .NET 10. Ejecuta `dotnet build` en `src/` |
 | `NuGet`: no se puede restaurar `Microsoft.ML.OnnxRuntime` | Necesitas conexión a internet la primera vez que compilas |
 | Python se queda esperando y Godot no conecta | Comprueba que `Sync` está en **Training** y que ejecutaste Python *antes* de pulsar Play. Si el puerto está ocupado, cierra instancias antiguas o usa otro con `--port=XXXX` en Godot |
 | `RuntimeError: ... checkpoints folder already exists` | Cambia `--experiment_name` (o `--experiment_dir`), o borra la carpeta de checkpoints anterior |
