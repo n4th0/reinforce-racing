@@ -325,14 +325,15 @@ func get_obs() -> Dictionary:
 
 func get_action_space() -> Dictionary:
 
+	# Alphabetical order: Python sorts the actions, and ONNX inference follows this order.
 	return {
 
-		"steer": {
+		"drive": {
 			"size": 1,
 			"action_type": "continuous"
 		},
 
-		"drive": {
+		"steer": {
 			"size": 1,
 			"action_type": "continuous"
 		}
@@ -546,9 +547,9 @@ func _on_kart_lap_completed(
 		lap_count
 	)
 
-	reward += LAP_REWARD
-
 	_finish_episode("AI COMPLETED LAP %d" % lap_count)
+
+	reward += LAP_REWARD
 	
 
 func _physics_process(delta: float) -> void:

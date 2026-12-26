@@ -232,6 +232,9 @@ func get_total_race_progress() -> float:
 	if _track == null:
 		return float(_lap_count)
 	var p: float = float(_track.get_progress(global_position))
+	# Behind the start line the track reports 0.9-1.0, but this lap has not started yet.
+	if _next_checkpoint_index == 0 and p > 0.5:
+		p -= 1.0
 	return float(_lap_count) + p
 
 
