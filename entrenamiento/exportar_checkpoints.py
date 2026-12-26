@@ -1,13 +1,13 @@
 """Export SB3 checkpoints to ONNX so Godot can show each training stage.
 
-Run:  python entrenamiento/exportar_checkpoints.py
+Run:  python entrenamiento/exportar_checkpoints.py <checkpoints folder> <steps> [<steps> ...]
 """
+import sys
 from pathlib import Path
 
 import torch
 from stable_baselines3 import PPO
 
-CHECKPOINTS = Path("runs/arctic_training/arctic_ppo_2actions_checkpoints")
 SALIDA = Path(__file__).resolve().parents[1] / "src/ia/modelos"
 
 
@@ -36,14 +36,18 @@ def exportar(policy, nombre):
     print("OK", destino)
 
 
+carpeta = Path(sys.argv[1])
+disponibles = {int(p.stem.split("_")[-2]): p for p in carpeta.glob("*_steps.zip")}
 SALIDA.mkdir(exist_ok=True)
-for pasos in (200_000, 600_000):
-    modelo = PPO.load(CHECKPOINTS / f"arctic_ppo_2actions_{pasos}_steps.zip", device="cpu")
-    exportar(modelo.policy, f"arctic_{pasos // 1000}k")
+for pasos in map(int, sys.argv[2:]):
+    # SB3 rounds the step count (e.g. 9999): take the closest checkpoint.
+    real = min(disponibles, key=lambda n: abs(n - pasos))
+    modelo = PPO.load(disponibles[real], device="cpu")
+    exportar(modelo.policy, f"entrega2_{pasos // 1000}k")
 
 # Same network with new random weights: the starting point, before any learning.
 torch.manual_seed(0)
-sin_entrenar = modelo.policy_class(
-    modelo.observation_space, modelo.action_space, modelo.lr_schedule, **modelo.policy_kwargs
+exportar(
+    modelo.policy_class(modelo.observation_space, modelo.action_space, modelo.lr_schedule, **modelo.policy_kwargs),
+    "entrega2_0k",
 )
-exportar(sin_entrenar, "arctic_0k")

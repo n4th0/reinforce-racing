@@ -24,7 +24,7 @@ is_player = true
 [node name="Sync" type="Node" parent="." unique_id=174687454]
 script = ExtResource("5_qclqk")
 control_mode = 2
-onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
+onnx_model_path = "res://ia/modelos/entrega2_50k.onnx"
 metadata/_custom_type_script = "uid://l63078dh8yk"
 
 [node name="AIKart" type="CharacterBody3D" parent="." unique_id=1910570527]
@@ -33,7 +33,7 @@ grid_slot = 1
 
 [node name="AIController3D" type="Node3D" parent="AIKart" unique_id=1972754203]
 script = ExtResource("4_vjg4u")
-onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
+onnx_model_path = "res://ia/modelos/entrega2_50k.onnx"
 reset_after = 10000
 metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
 
@@ -43,7 +43,7 @@ grid_slot = 2
 
 [node name="AIController3D" type="Node3D" parent="AIKart2" unique_id=639795610]
 script = ExtResource("4_vjg4u")
-onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
+onnx_model_path = "res://ia/modelos/entrega2_50k.onnx"
 reset_after = 10000
 metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
 
@@ -53,6 +53,6 @@ grid_slot = 3
 
 [node name="AIController3D" type="Node3D" parent="AIKart3" unique_id=1387460424]
 script = ExtResource("4_vjg4u")
-onnx_model_path = "res://arctic_kart_2actions_11obs.onnx"
+onnx_model_path = "res://ia/modelos/entrega2_50k.onnx"
 reset_after = 10000
 metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"

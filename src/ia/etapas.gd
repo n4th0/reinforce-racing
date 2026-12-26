@@ -3,13 +3,17 @@ extends CanvasLayer
 ## Changing stage restarts the race, so each attempt can be compared.
 
 const ETAPAS: Array[Dictionary] = [
-	{"nombre": "Sin entrenar", "modelo": "res://ia/modelos/arctic_0k.onnx"},
-	{"nombre": "200.000 pasos", "modelo": "res://ia/modelos/arctic_200k.onnx"},
-	{"nombre": "600.000 pasos", "modelo": "res://ia/modelos/arctic_600k.onnx"},
-	{"nombre": "Modelo final", "modelo": "res://arctic_kart_2actions_11obs.onnx"},
+	{"nombre": "Sin entrenar", "modelo": "res://ia/modelos/entrega2_0k.onnx"},
+	{"nombre": "10.000 pasos", "modelo": "res://ia/modelos/entrega2_10k.onnx"},
+	{"nombre": "20.000 pasos", "modelo": "res://ia/modelos/entrega2_20k.onnx"},
+	{"nombre": "50.000 pasos", "modelo": "res://ia/modelos/entrega2_50k.onnx"},
 ]
 
+## F1 shows or hides the training panel.
+var _mostrar: bool = false
 var indice: int = ETAPAS.size() - 1
+## True when the stage was chosen with the keys instead of the difficulty.
+var forzada: bool = false
 var _texto := Label.new()
 
 
@@ -34,7 +38,7 @@ func _entrenando() -> bool:
 
 func _process(_delta: float) -> void:
 	var karts := get_tree().get_nodes_in_group("ai_kart")
-	visible = not karts.is_empty()
+	visible = _mostrar and not karts.is_empty()
 	if not visible:
 		return
 	var vueltas := 0
@@ -53,12 +57,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var tecla := event as InputEventKey
 	if tecla == null or not tecla.pressed or tecla.echo:
 		return
+	if tecla.keycode == KEY_F1:
+		_mostrar = not _mostrar
+		return
 	var nueva := int(tecla.keycode) - KEY_1
-	if nueva < 0 or nueva >= ETAPAS.size():
+	if not _mostrar or nueva < 0 or nueva >= ETAPAS.size():
 		return
 	var jugador := get_tree().get_first_node_in_group("player")
 	if jugador == null or get_tree().paused or _entrenando():
 		return
 	indice = nueva
-	jugador.reset_entire_race()
+	forzada = true
 	get_tree().reload_current_scene()
