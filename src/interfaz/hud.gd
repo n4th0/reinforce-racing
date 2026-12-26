@@ -5,6 +5,9 @@ extends CanvasLayer
 @export var gestor: Node
 
 
+var _animacion: Tween
+
+
 func _ready() -> void:
 	%Aviso.hide()
 	gestor.cuenta.connect(avisar)
@@ -36,12 +39,15 @@ func _on_terminada(puesto: int) -> void:
 
 
 func avisar(texto: String) -> void:
+	# Stop the previous banner, or its fade-out would hide this one.
+	if _animacion:
+		_animacion.kill()
 	%Aviso.text = texto
 	%Aviso.pivot_offset = %Aviso.size / 2.0
 	%Aviso.scale = Vector2.ZERO
 	%Aviso.modulate.a = 1.0
 	%Aviso.show()
-	var t := create_tween()
-	t.tween_property(%Aviso, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_interval(0.5)
-	t.tween_property(%Aviso, "modulate:a", 0.0, 0.15)
+	_animacion = create_tween()
+	_animacion.tween_property(%Aviso, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_animacion.tween_interval(0.5)
+	_animacion.tween_property(%Aviso, "modulate:a", 0.0, 0.15)
