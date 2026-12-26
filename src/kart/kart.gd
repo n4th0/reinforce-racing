@@ -503,10 +503,10 @@ func _set_look_back(active: bool) -> void:
 
 	if _looking_back:
 		# Move in front of the kart and face backward toward the karts behind
-		_chase_cam.position = Vector3(0.0, 4.8, -9.5)
+		_chase_cam.position = Vector3(0.0, 2.6, -5.0)
 		_chase_cam.rotation_degrees = Vector3(-16.0, 180.0, 0.0)
 	else:
-		_chase_cam.position = Vector3(0.0, 4.8, 9.5)
+		_chase_cam.position = Vector3(0.0, 2.6, 5.0)
 		_chase_cam.rotation_degrees = Vector3(-16.0, 0.0, 0.0)
 
 
@@ -565,7 +565,7 @@ func _build_cameras() -> void:
 
 	_chase_cam = Camera3D.new()
 	_chase_cam.name = "ChaseCamera"
-	_chase_cam.position = Vector3(0.0, 4.8, 9.5)
+	_chase_cam.position = Vector3(0.0, 2.6, 5.0)
 	_chase_cam.rotation_degrees = Vector3(-16.0, 0.0, 0.0)
 	_chase_cam.far = 1200.0
 	_chase_cam.current = true
@@ -606,6 +606,15 @@ func _register_kart_finished() -> void:
 		Carrera.en_marcha = false
 		terminada.emit(_finish_place)
 		_piloto.cinematica("cin_victoria" if _finish_place == 1 else "cin_derrota")
+		_ver_de_frente()
+
+
+## Moves the camera to the front of the kart to show the character.
+func _ver_de_frente() -> void:
+	_chase_cam.current = true
+	var destino := Transform3D(Basis(), Vector3(-1.7, 1.2, -3.4)).looking_at(Vector3(-0.7, 0.6, -0.2))
+	var t := create_tween()
+	t.tween_property(_chase_cam, "transform", destino, 1.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
 
 ## AI karts that advance less than 4 m in 3 s go back to the centre of the track.
