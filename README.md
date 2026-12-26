@@ -6,7 +6,7 @@ Kart de carreras en un circuito helado (**Godot 4.8 .NET / C#**) controlado por 
 Godot (.NET)  <──── TCP (godot-rl) ────>  Python (Stable-Baselines3 · PPO)
    kart + pista                              entrena la política
    ▲                                              │
-   └──── arctic_kart_2actions_11obs.onnx ◄────────┘  (exportación ONNX)
+   └──── src/ia/modelos/*.onnx ◄──────────────────┘  (exportación ONNX)
 ```
 
 ---
@@ -31,26 +31,32 @@ Godot (.NET)  <──── TCP (godot-rl) ────>  Python (Stable-Baselin
 
 ```
 reinforce-racing/
-├── LICENSE
-└── src/                                  ← raíz del proyecto Godot (project.godot)
-    ├── KartMapas.csproj / KartMapas.sln  ← proyecto C# (Godot.NET.Sdk 4.8.0, net10.0)
-    ├── project.godot
-    ├── environment.yml                   ← entorno conda de Python (kart-onnx)
-    ├── export_presets.cfg                ← preset de exportación Linux
-    ├── arctic_kart_2actions_11obs.onnx   ← modelo entrenado (política)
-    ├── arctic_kart_2actions_11obs.onnx.data  ← pesos del modelo (necesario junto al .onnx)
-    ├── addons/godot_rl_agents/           ← plugin Godot RL Agents (Sync, sensores, ONNX en C#)
-    ├── maps/
-    │   ├── mapa_hielo.tscn               ← escena principal
-    │   ├── track.gd                      ← pista (Path3D), checkpoints, superficies
-    │   ├── arctic_scenery.gd             ← decorado ártico
-    │   ├── test_kart.gd                  ← física del kart
-    │   └── kart_ai_controller.gd         ← observaciones, acciones y recompensas
-    ├── assets/props/hielo/               ← modelos .glb (iglú, iceberg, pinos…)
-    ├── python/stable_baselines3_example.py   ← script de entrenamiento
-    ├── runs/                             ← logs de TensorBoard y checkpoints
-    └── exports/                          ← ejecutables exportados (ice-v1, ice-v2)
+├── blender/                 ← script que exporta los personajes a Godot
+├── entrenamiento/           ← todo lo que se ejecuta con Python, fuera del juego
+│   ├── stable_baselines3_example.py   ← entrena la IA (PPO)
+│   ├── exportar_checkpoints.py        ← convierte los checkpoints a ONNX
+│   ├── environment.yml                ← entorno de Python
+│   └── runs/                          ← métricas y checkpoints
+└── src/                     ← proyecto de Godot (project.godot)
+    ├── kart/                ← kart.gd (física) y kart_ai_controller.gd (observaciones y recompensas)
+    ├── ia/                  ← etapas.gd (panel de entrenamiento) y modelos/ (ONNX)
+    ├── carrera/             ← ajustes de la carrera, rivales y cuenta atrás
+    ├── pilotos/             ← roster y fichas de los pilotos, personajes/ y coches/
+    ├── interfaz/            ← HUD, pausa, tema, fuente y menus/
+    ├── maps/                ← circuitos ártico y submarino
+    ├── assets/              ← modelos .glb y texturas
+    └── addons/              ← plugin Godot RL Agents
 ```
+
+### Controles
+
+| Tecla | Acción |
+|---|---|
+| WASD o flechas | Conducir |
+| C | Cambiar de cámara |
+| R | Reiniciar la carrera |
+| Esc | Pausa; al terminar, volver al menú |
+| F1 | Panel de entrenamiento: teclas 1-4 para cambiar de modelo |
 
 ---
 
@@ -108,12 +114,12 @@ En Windows/macOS usa el instalador oficial: <https://dotnet.microsoft.com/downlo
 
 ### 4. Crear el entorno de Python con las librerías del proyecto
 
-El archivo `src/environment.yml` contiene todas las librerías con las versiones exactas con las que se entrenó (entorno `kart-onnx`).
+El archivo `entrenamiento/environment.yml` contiene todas las librerías con las versiones exactas con las que se entrenó (entorno `kart-onnx`).
 
 ```bash
 cd src
 
-conda env create -f environment.yml
+conda env create -f ../entrenamiento/environment.yml
 conda activate kart-onnx
 ```
 
@@ -166,11 +172,7 @@ pip install godot-rl==0.8.2 stable-baselines3==2.4.0 gymnasium==1.0.0 \
      dotnet build
      ```
 3. Comprueba que el plugin está activo en `Proyecto → Configuración del proyecto → Plugins` (**GodotRLAgents**). Ya viene habilitado en `project.godot`.
-4. La escena principal es `maps/arctic/mapa_hielo.tscn`. Contiene:
-   - `Pista` (Path3D con `track.gd`)
-   - `ArcticScene` (decorado)
-   - `TestKart` (kart) → hijo `AIController3D` (agente RL)
-   - `Sync` (nodo que comunica con Python o ejecuta el ONNX)
+4. La escena principal es `interfaz/menus/main_menu.tscn`. Cada circuito contiene `Pista`, `PlayerKart`, `Sync` (comunica con Python o ejecuta el ONNX), `GestorCarrera` (crea los rivales y la cuenta atrás), `HUD` y `Pausa`.
 
 ---
 
@@ -190,37 +192,37 @@ Otros parámetros útiles del nodo `Sync`: `Action Repeat` (8 por defecto), `Spe
 
 ### Opción A — Entrenar con el editor de Godot (más simple)
 
-Terminal 1 (Python):
+Desde la raíz del repositorio:
 
 ```bash
-cd src
-conda activate kart-onnx
-
-python python/stable_baselines3_example.py \
-    --experiment_dir=runs/arctic_training \
-    --experiment_name=arctic_ppo_2actions_5 \
-    --timesteps=1000000 \
-    --save_checkpoint_frequency=200000 \
-    --onnx_export_path=arctic_kart_2actions_11obs.onnx
+python entrenamiento/stable_baselines3_example.py \
+    --experiment_dir=entrenamiento/runs \
+    --experiment_name=entrega2 \
+    --timesteps=60000 \
+    --save_checkpoint_frequency=5000 \
+    --n_steps=512 --batch_size=256
 ```
 
-Python se quedará esperando conexión. Entonces, en el editor de Godot, pulsa **▶ Play** (`F5`). El entrenamiento comienza y verás el kart conduciendo en la ventana.
+Cuando Python espere la conexión, abre `mapa_hielo.tscn` en Godot y pulsa `F6`. Al terminar, exporta los checkpoints y vuelve a poner `Sync` en `Onnx Inference`:
+
+```bash
+python entrenamiento/exportar_checkpoints.py entrenamiento/runs/entrega2_checkpoints 10000 20000 50000
+```
 
 ### Opción B — Entrenar con el ejecutable exportado (más rápido, permite paralelismo)
 
 Primero exporta el juego (ver [Exportar el juego](#exportar-el-juego)) con `Sync` en modo *Training*. Después:
 
 ```bash
-cd src
 conda activate kart-onnx
 
-python python/stable_baselines3_example.py \
-    --env_path=exports/ice-v2.x86_64 \
-    --experiment_dir=runs/arctic_training \
+python entrenamiento/stable_baselines3_example.py \
+    --env_path=src/exports/ice-v2.x86_64 \
+    --experiment_dir=entrenamiento/runs/arctic_training \
     --experiment_name=arctic_ppo_2actions_5 \
     --timesteps=1000000 \
     --save_checkpoint_frequency=200000 \
-    --onnx_export_path=arctic_kart_2actions_11obs.onnx \
+    --onnx_export_path=src/ia/modelos/nuevo.onnx \
     --n_parallel=4 \
     --speedup=8
 ```
@@ -232,7 +234,7 @@ Añade `--viz` si quieres ver la ventana del juego mientras entrena.
 | Parámetro | Por defecto | Descripción |
 |---|---|---|
 | `--env_path` | *(ninguno)* | Ejecutable de Godot. Sin él, entrena con el editor abierto |
-| `--experiment_dir` | `logs/sb3` | Carpeta de logs y checkpoints (aquí se usó `runs/arctic_training`) |
+| `--experiment_dir` | `logs/sb3` | Carpeta de logs y checkpoints (aquí se usó `entrenamiento/runs/arctic_training`) |
 | `--experiment_name` | `experiment` | Nombre de la ejecución. **Debe ser único** si guardas checkpoints |
 | `--timesteps` | `1000000` | Pasos totales de entrenamiento |
 | `--save_checkpoint_frequency` | *(desactivado)* | Guarda un `.zip` cada N pasos |
@@ -252,13 +254,13 @@ Añade `--viz` si quieres ver la ventana del juego mientras entrena.
 ### Continuar un entrenamiento desde un checkpoint
 
 ```bash
-python python/stable_baselines3_example.py \
-    --resume_model_path=runs/arctic_training/arctic_ppo_2actions_checkpoints/arctic_ppo_2actions_1000000_steps.zip \
-    --experiment_dir=runs/arctic_training \
+python entrenamiento/stable_baselines3_example.py \
+    --resume_model_path=entrenamiento/runs/arctic_training/arctic_ppo_2actions_checkpoints/arctic_ppo_2actions_1000000_steps.zip \
+    --experiment_dir=entrenamiento/runs/arctic_training \
     --experiment_name=arctic_ppo_2actions_6 \
     --timesteps=500000 \
     --save_checkpoint_frequency=100000 \
-    --onnx_export_path=arctic_kart_2actions_11obs.onnx
+    --onnx_export_path=src/ia/modelos/nuevo.onnx
 ```
 
 > Si interrumpes el entrenamiento con `Ctrl+C`, el script guarda/exporta igualmente lo que se haya pedido con `--save_model_path` y/o `--onnx_export_path`.
@@ -268,12 +270,11 @@ python python/stable_baselines3_example.py \
 ## Ver las métricas
 
 ```bash
-cd src
 conda activate kart-onnx
-tensorboard --logdir runs
+tensorboard --logdir entrenamiento/runs
 ```
 
-Abre <http://localhost:6006>. Las ejecuciones anteriores están en `runs/arctic_training/` y las pruebas rápidas en `runs/smoke/`.
+Abre <http://localhost:6006>. Las ejecuciones anteriores están en `entrenamiento/runs/arctic_training/`.
 
 ---
 
@@ -281,12 +282,8 @@ Abre <http://localhost:6006>. Las ejecuciones anteriores están en `runs/arctic_
 
 ### Dentro de Godot (ONNX Runtime en C#)
 
-1. Asegúrate de que **ambos** archivos están en la raíz del proyecto (`src/`):
-   - `arctic_kart_2actions_11obs.onnx`
-   - `arctic_kart_2actions_11obs.onnx.data` *(contiene los pesos; sin él el modelo no carga)*
-2. En `maps/arctic/mapa_hielo.tscn`, nodo **`Sync`**:
-   - `Control Mode = Onnx Inference`
-   - `Onnx Model Path = res://arctic_kart_2actions_11obs.onnx`
+1. Los modelos están en `src/ia/modelos/`. `ia/etapas.gd` y `carrera/carrera.gd` indican cuál se usa en cada dificultad.
+2. El nodo **`Sync`** de cada circuito debe tener `Control Mode = Onnx Inference`.
 3. Compila el proyecto C# y pulsa **▶ Play** (`F5`).
 
 ### Desde Python con un checkpoint de SB3
@@ -294,22 +291,12 @@ Abre <http://localhost:6006>. Las ejecuciones anteriores están en `runs/arctic_
 Con el editor de Godot abierto (o con `--env_path`):
 
 ```bash
-python python/stable_baselines3_example.py \
+python entrenamiento/stable_baselines3_example.py \
     --inference \
-    --resume_model_path=runs/arctic_training/arctic_ppo_2actions_checkpoints/arctic_ppo_2actions_1000000_steps.zip \
+    --resume_model_path=entrenamiento/runs/arctic_training/arctic_ppo_2actions_checkpoints/arctic_ppo_2actions_1000000_steps.zip \
     --timesteps=20000 \
     --viz
 ```
-
-### Ejecutables ya exportados
-
-```bash
-cd src/exports
-chmod +x ice-v2.sh ice-v2.x86_64
-./ice-v2.sh
-```
-
-> Los ejecutables de `exports/` son para **Linux x86_64**. `ice-v2` es la versión más reciente. Dependen de la carpeta `data_KartMapas_linuxbsd_x86_64/` situada junto a ellos, así que no la muevas ni la borres.
 
 ---
 
@@ -352,7 +339,7 @@ Se generan `ice-v2.x86_64`, `ice-v2.pck`, `ice-v2.sh` y la carpeta `data_KartMap
 | `steer` | Dirección (izquierda / derecha) |
 | `drive` | Acelerar (+) / frenar (−) |
 
-### Recompensas (`kart_scripts/kart_ai_controller.gd`)
+### Recompensas (`kart/kart_ai_controller.gd`)
 
 | Componente | Valor |
 |---|---|
@@ -376,11 +363,10 @@ Se generan `ice-v2.x86_64`, `ice-v2.pck`, `ice-v2.sh` y la carpeta `data_KartMap
 | `NuGet`: no se puede restaurar `Microsoft.ML.OnnxRuntime` | Necesitas conexión a internet la primera vez que compilas |
 | Python se queda esperando y Godot no conecta | Comprueba que `Sync` está en **Training** y que ejecutaste Python *antes* de pulsar Play. Si el puerto está ocupado, cierra instancias antiguas o usa otro con `--port=XXXX` en Godot |
 | `RuntimeError: ... checkpoints folder already exists` | Cambia `--experiment_name` (o `--experiment_dir`), o borra la carpeta de checkpoints anterior |
-| El kart no se mueve con el modelo ONNX | Falta el archivo `.onnx.data` junto al `.onnx`, o `Sync` no está en `Onnx Inference` |
+| El kart no se mueve con el modelo ONNX | Las acciones de `get_action_space()` no están en orden alfabético, o `Sync` no está en `Onnx Inference` |
 | Error de dimensiones al cargar un modelo | El modelo espera **11 observaciones y 2 acciones**; si cambias el controlador hay que reentrenar y reexportar |
 | `conda env create` falla con paquetes CUDA | Elimina las líneas `nvidia-*` y `cuda-*` de `environment.yml` (se entrena en CPU) |
 | Advertencia por `res://icon.svg` | El `config/icon` apunta a un icono que no está en el repositorio; es inofensiva |
-| `x86_64` no se ejecuta | `chmod +x exports/ice-v2.x86_64 exports/ice-v2.sh` |
 
 ---
 
