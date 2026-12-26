@@ -186,7 +186,7 @@ func reset_to_start() -> void:
 	ai_drive = 0.0
 
 	_c_was_pressed = false
-	_r_was_pressed = false
+	_r_was_pressed = Input.is_key_pressed(KEY_R)  # Holding R must not restart the race again.
 
 	_kart_finished = false
 	_finish_place = 0
@@ -259,7 +259,8 @@ func _physics_process(delta: float) -> void:
 		var r_down: bool = Input.is_key_pressed(KEY_R)
 
 		if r_down and not _r_was_pressed:
-			get_tree().reload_current_scene()
+			# Deferred: reloading now would remove the karts from the tree in the middle of this function.
+			get_tree().reload_current_scene.call_deferred()
 
 		_r_was_pressed = r_down
 
