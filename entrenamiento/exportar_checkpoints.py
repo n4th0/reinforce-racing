@@ -1,6 +1,6 @@
 """Export SB3 checkpoints to ONNX so Godot can show each training stage.
 
-Run from src/:  python python/exportar_checkpoints.py
+Run:  python entrenamiento/exportar_checkpoints.py
 """
 from pathlib import Path
 
@@ -8,7 +8,7 @@ import torch
 from stable_baselines3 import PPO
 
 CHECKPOINTS = Path("runs/arctic_training/arctic_ppo_2actions_checkpoints")
-SALIDA = Path("modelos")
+SALIDA = Path(__file__).resolve().parents[1] / "src/ia/modelos"
 
 
 class Politica(torch.nn.Module):

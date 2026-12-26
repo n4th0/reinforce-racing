@@ -3,9 +3,9 @@ extends CanvasLayer
 ## Changing stage restarts the race, so each attempt can be compared.
 
 const ETAPAS: Array[Dictionary] = [
-	{"nombre": "Sin entrenar", "modelo": "res://modelos/arctic_0k.onnx"},
-	{"nombre": "200.000 pasos", "modelo": "res://modelos/arctic_200k.onnx"},
-	{"nombre": "600.000 pasos", "modelo": "res://modelos/arctic_600k.onnx"},
+	{"nombre": "Sin entrenar", "modelo": "res://ia/modelos/arctic_0k.onnx"},
+	{"nombre": "200.000 pasos", "modelo": "res://ia/modelos/arctic_200k.onnx"},
+	{"nombre": "600.000 pasos", "modelo": "res://ia/modelos/arctic_600k.onnx"},
 	{"nombre": "Modelo final", "modelo": "res://arctic_kart_2actions_11obs.onnx"},
 ]
 

@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://c2urx2mbcjh3x" path="res://maps/arctic/track.gd" id="1_1pijk"]
 [ext_resource type="Script" uid="uid://rm4prwwvyrvl" path="res://maps/arctic/arctic_scenery.gd" id="2_vjg4u"]
-[ext_resource type="Script" uid="uid://cc2oy553478vf" path="res://kart_scripts/test_kart.gd" id="3_qclqk"]
-[ext_resource type="Script" uid="uid://dgrk2isap2y8h" path="res://kart_scripts/kart_ai_controller.gd" id="4_vjg4u"]
+[ext_resource type="Script" uid="uid://cc2oy553478vf" path="res://kart/kart.gd" id="3_qclqk"]
+[ext_resource type="Script" uid="uid://dgrk2isap2y8h" path="res://kart/kart_ai_controller.gd" id="4_vjg4u"]
 [ext_resource type="Script" uid="uid://l63078dh8yk" path="res://addons/godot_rl_agents/sync.gd" id="5_qclqk"]
 
 [sub_resource type="Curve3D" id="Curve3D_2fbb2"]

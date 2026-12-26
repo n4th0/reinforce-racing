@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dtpulhcy8i2dj"]
 
-[ext_resource type="Script" uid="uid://duhqcccla76dp" path="res://menus/main_menu.gd" id="1_8gy84"]
+[ext_resource type="Script" uid="uid://duhqcccla76dp" path="res://interfaz/menus/main_menu.gd" id="1_8gy84"]
 
 [sub_resource type="Gradient" id="Gradient_bg"]
 colors = PackedColorArray(0.015, 0.075, 0.14, 1, 0.045, 0.25, 0.38, 1)

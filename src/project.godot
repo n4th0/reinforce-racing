@@ -11,12 +11,12 @@ config_version=5
 [application]
 
 config/name="KartMapas"
-run/main_scene="res://menus/main_menu.tscn"
+run/main_scene="res://interfaz/menus/main_menu.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 
 [autoload]
 
-Etapas="*res://kart_scripts/etapas.gd"
+Etapas="*res://ia/etapas.gd"
 
 [display]
 

@@ -1,6 +1,6 @@
 class_name PilotoDef
 extends Resource
-## A driver: which character drives which kart. One .tres per driver in res://datos/pilotos/.
+## A driver: which character drives which kart. One .tres per driver in res://pilotos/.
 
 @export var nombre: String = ""
 ## Inherited scene of the character's .glb with personaje.gd on its root.

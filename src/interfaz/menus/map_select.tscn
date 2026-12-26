@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dtbexd4ahggvn"]
 
 [ext_resource type="Texture2D" uid="uid://jgwsgh878f3m" path="res://assets/maps/arctic_map.png" id="1_kbm5s"]
-[ext_resource type="Script" uid="uid://cplg5hb3ggfy0" path="res://menus/map_select.gd" id="1_n72nq"]
+[ext_resource type="Script" uid="uid://cplg5hb3ggfy0" path="res://interfaz/menus/map_select.gd" id="1_n72nq"]
 [ext_resource type="Texture2D" uid="uid://b85c1ra0atkf4" path="res://assets/maps/underwater_map.png" id="2_n72nq"]
 
 [sub_resource type="Gradient" id="Gradient_bg"]

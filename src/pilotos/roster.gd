@@ -1,6 +1,6 @@
 class_name Roster
 extends Resource
-## List of available drivers (res://datos/roster.tres).
+## List of available drivers (res://pilotos/roster.tres).
 
 @export var pilotos: Array[PilotoDef] = []
 

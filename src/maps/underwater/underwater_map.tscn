@@ -3,9 +3,9 @@
 [ext_resource type="PackedScene" uid="uid://dxa7t3h1gnkxe" path="res://maps/underwater/underwater_town_track (2).glb" id="1_3yanf"]
 [ext_resource type="Script" uid="uid://cefk6hnu17wxn" path="res://maps/underwater/race_track.gd" id="2_p1ywc"]
 [ext_resource type="Script" uid="uid://dup5qtc5kyrgj" path="res://maps/underwater/underwater_scenery.gd" id="2_v46j2"]
-[ext_resource type="Script" uid="uid://cc2oy553478vf" path="res://kart_scripts/test_kart.gd" id="3_f6lnu"]
+[ext_resource type="Script" uid="uid://cc2oy553478vf" path="res://kart/kart.gd" id="3_f6lnu"]
 [ext_resource type="Script" uid="uid://l63078dh8yk" path="res://addons/godot_rl_agents/sync.gd" id="5_f6lnu"]
-[ext_resource type="Script" uid="uid://dgrk2isap2y8h" path="res://kart_scripts/kart_ai_controller.gd" id="5_v46j2"]
+[ext_resource type="Script" uid="uid://dgrk2isap2y8h" path="res://kart/kart_ai_controller.gd" id="5_v46j2"]
 
 [sub_resource type="Curve3D" id="Curve3D_8bi56"]
 

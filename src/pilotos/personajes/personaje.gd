@@ -3,7 +3,7 @@ extends Node3D
 ## Drives a character's AnimationTree.
 ##
 ## Every character scene is an inherited scene of its .glb with this script on the
-## root and an AnimationTree that uses the shared res://personajes/personaje_anim_tree.tres.
+## root and an AnimationTree that uses the shared res://pilotos/personajes/personaje_anim_tree.tres.
 ## For that to work, every character must be exported from Blender with:
 ##   - an armature object called "Rig" (tracks are "Rig/Skeleton3D:<bone>"),
 ##   - the same bone names (raiz, cadera, pecho, cabeza, ojo.L/R, aleta.L/R, punta.L/R, pie.L/R),

@@ -12,8 +12,8 @@ extends CharacterBody3D
 @export var ai_rubberband_max_gap: float = 0.2
 @export var is_player: bool = false
 @export var grid_slot: int = 0
-## Character + kart shown on this kart (see res://datos/pilotos/).
-@export var piloto_def: PilotoDef = preload("res://datos/pilotos/pingu.tres")
+## Character + kart shown on this kart (see res://pilotos/).
+@export var piloto_def: PilotoDef = preload("res://pilotos/pingu.tres")
 ## Minimum speed (m/s) at which hitting a wall plays the "golpe" reaction.
 @export var golpe_min_speed: float = 8.0
 
@@ -25,7 +25,7 @@ extends CharacterBody3D
 @export var ai_overtake_pulse_speed: float = 0.4   # How often an AI kart looks for an overtake window
 
 @export var target_laps: int = 5
-@export_file("*.tscn") var main_menu_scene: String = "res://menus/main_menu.tscn"
+@export_file("*.tscn") var main_menu_scene: String = "res://interfaz/menus/main_menu.tscn"
 
 @export var max_speed: float = 34.0
 @export var acceleration: float = 28.0
