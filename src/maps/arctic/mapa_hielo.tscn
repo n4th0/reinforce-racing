@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://cc2oy553478vf" path="res://kart/kart.gd" id="3_qclqk"]
 [ext_resource type="Script" uid="uid://dgrk2isap2y8h" path="res://kart/kart_ai_controller.gd" id="4_vjg4u"]
 [ext_resource type="Script" uid="uid://l63078dh8yk" path="res://addons/godot_rl_agents/sync.gd" id="5_qclqk"]
+[ext_resource type="Script" path="res://carrera/gestor_carrera.gd" id="gestor"]
 
 [sub_resource type="Curve3D" id="Curve3D_2fbb2"]
 
@@ -27,32 +28,5 @@ control_mode = 2
 onnx_model_path = "res://ia/modelos/entrega2_50k.onnx"
 metadata/_custom_type_script = "uid://l63078dh8yk"
 
-[node name="AIKart" type="CharacterBody3D" parent="." unique_id=1910570527]
-script = ExtResource("3_qclqk")
-grid_slot = 1
-
-[node name="AIController3D" type="Node3D" parent="AIKart" unique_id=1972754203]
-script = ExtResource("4_vjg4u")
-onnx_model_path = "res://ia/modelos/entrega2_50k.onnx"
-reset_after = 10000
-metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
-
-[node name="AIKart2" type="CharacterBody3D" parent="." unique_id=543379681]
-script = ExtResource("3_qclqk")
-grid_slot = 2
-
-[node name="AIController3D" type="Node3D" parent="AIKart2" unique_id=639795610]
-script = ExtResource("4_vjg4u")
-onnx_model_path = "res://ia/modelos/entrega2_50k.onnx"
-reset_after = 10000
-metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
-
-[node name="AIKart3" type="CharacterBody3D" parent="." unique_id=1900650351]
-script = ExtResource("3_qclqk")
-grid_slot = 3
-
-[node name="AIController3D" type="Node3D" parent="AIKart3" unique_id=1387460424]
-script = ExtResource("4_vjg4u")
-onnx_model_path = "res://ia/modelos/entrega2_50k.onnx"
-reset_after = 10000
-metadata/_custom_type_script = "uid://bl1ki7ut3r3qa"
+[node name="GestorCarrera" type="Node" parent="."]
+script = ExtResource("gestor")

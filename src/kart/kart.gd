@@ -7,8 +7,6 @@ extends CharacterBody3D
 @export_node_path("Path3D") var track_path: NodePath = NodePath("../Pista")
 
 @export_range(0.0, 1.0, 0.05) var ai_terrain_forgiveness: float = 0.35
-@export var ai_base_speed_mult: float = 2
-@export var ai_rubberband_max_boost: float = 30
 @export var ai_rubberband_max_gap: float = 0.2
 @export var is_player: bool = false
 @export var grid_slot: int = 0
@@ -17,12 +15,8 @@ extends CharacterBody3D
 ## Minimum speed (m/s) at which hitting a wall plays the "golpe" reaction.
 @export var golpe_min_speed: float = 8.0
 
-@export var ai_catchup_max_boost: float = 6     # Strong catch-up speed when behind the player
-@export var ai_catchup_accel_mult: float = 5    # Extra corner-exit acceleration when behind
+@export var ai_catchup_accel_mult: float = 1.5    # Extra corner-exit acceleration when behind
 
-@export var ai_overtake_boost: float = 2       # Peak surge speed when closing in / passing
-@export var ai_overtake_lead_buffer: float = 0.1  # How far ahead (in laps) AI can push before boost tapers off
-@export var ai_overtake_pulse_speed: float = 0.4   # How often an AI kart looks for an overtake window
 
 @export var target_laps: int = 5
 @export_file("*.tscn") var main_menu_scene: String = "res://interfaz/menus/main_menu.tscn"
@@ -113,6 +107,8 @@ var ai_steer: float = 0.0
 var ai_drive: float = 0.0
 
 var _ai_control_enabled: bool = false
+var _tiempo_vigilado: float = 0.0
+var _posicion_vigilada: Vector3 = Vector3.INF
 
 
 # ==============================================================================
@@ -121,8 +117,10 @@ var _ai_control_enabled: bool = false
 
 func _ready() -> void:
 
+	target_laps = Carrera.vueltas
 	if is_player:
 		add_to_group("player")
+		piloto_def = Carrera.piloto
 	else:
 		add_to_group("ai_kart")
 
@@ -244,29 +242,15 @@ func _get_ai_rubberband_multiplier() -> float:
 
 	var player: Node = get_tree().get_first_node_in_group("player")
 	if player == null or not player.has_method("get_total_race_progress"):
-		return ai_base_speed_mult
+		return Carrera.ajustes_ia()["velocidad"]
 
 	var player_total: float = float(player.get_total_race_progress())
 	var my_total: float = get_total_race_progress()
 
-	var phase: float = float(grid_slot) * 1.7 + float(Time.get_ticks_msec()) * 0.001 * ai_overtake_pulse_speed
-	var wave: float = 0.5 + 0.5 * sin(phase)
-
-	# Positive = AI is behind player; negative = AI is ahead of player
-	var gap_laps: float = player_total - my_total
-
-	# Ahead of player: keep fair baseline pace with brief attack waves within lead buffer
-	if gap_laps <= 0.0:
-		var lead_amount: float = -gap_laps
-		if lead_amount >= ai_overtake_lead_buffer:
-			return ai_base_speed_mult
-		var lead_fade: float = 1.0 - (lead_amount / maxf(ai_overtake_lead_buffer, 0.001))
-		return lerpf(ai_base_speed_mult, lerpf(ai_base_speed_mult, ai_overtake_boost, wave), lead_fade)
-
-	# Behind player: immediately kick into overtake pace and ramp steeply to full catch-up speed
-	var t: float = clampf(gap_laps / maxf(ai_rubberband_max_gap, 0.001), 0.0, 1.0)
-	var steep_t: float = sqrt(t) # Ramps fast even on small gaps
-	return lerpf(ai_overtake_boost, ai_catchup_max_boost, steep_t)
+	# Positive = AI is behind player; the bonus grows until a gap of ai_rubberband_max_gap laps.
+	var ajustes: Dictionary = Carrera.ajustes_ia()
+	var t: float = clampf((player_total - my_total) / maxf(ai_rubberband_max_gap, 0.001), 0.0, 1.0)
+	return ajustes["velocidad"] * lerpf(1.0, ajustes["alcance"], t)
 
 
 # ==============================================================================
@@ -404,6 +388,11 @@ func _physics_process(delta: float) -> void:
 		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
 			steer -= 1.0
 
+	# During the countdown nobody drives; after the finish the player's kart brakes.
+	if Carrera.cuenta_atras or (is_player and _kart_finished):
+		drive = 0.0
+		steer = 0.0
+
 	drive = clampf(drive, -1.0, 1.0)
 	steer = clampf(steer, -1.0, 1.0)
 
@@ -426,7 +415,7 @@ func _physics_process(delta: float) -> void:
 	var reverse_turn_sign: float = -1.0 if forward_speed < -0.2 else 1.0
 
 	var ai_mult: float = _get_ai_rubberband_multiplier()
-	var is_catching_up: bool = _ai_control_enabled and ai_mult > ai_base_speed_mult
+	var is_catching_up: bool = _ai_control_enabled and ai_mult > Carrera.ajustes_ia()["velocidad"]
 
 	# Give catching-up AI extra steering authority so higher speed doesn't push them wide on corners
 	var boost_ratio: float = clampf((ai_mult - 1.0) / 0.45, 0.0, 1.0)
@@ -503,6 +492,7 @@ func _physics_process(delta: float) -> void:
 	)
 
 	_update_visual(steer, drive, info, was_on_floor, speed_before_move, delta)
+	_rescatar_si_atascado(delta)
 
 	if is_player:
 		_update_hud(info)
@@ -866,6 +856,25 @@ func receive_race_ended() -> void:
 
 	if _piloto:
 		_piloto.cinematica("cin_victoria" if displayed_place == 1 else "cin_derrota")
+
+
+## AI karts that advance less than 4 m in 3 s go back to the centre of the track.
+func _rescatar_si_atascado(delta: float) -> void:
+	if is_player or _track == null or Carrera.cuenta_atras or not _ai_control_enabled:
+		return
+	if $AIController3D.control_mode == AIController3D.ControlModes.TRAINING:
+		return
+	_tiempo_vigilado += delta
+	if _tiempo_vigilado < 3.0:
+		return
+	_tiempo_vigilado = 0.0
+	if global_position.distance_to(_posicion_vigilada) < 4.0:
+		var marco: Dictionary = _track.sample_frame(_track.get_progress(global_position) * _track.get_total_length())
+		global_transform = Transform3D(
+			Basis.looking_at(marco["forward"], marco["up"]), marco["pos"] + marco["up"] * 0.8)
+		velocity = Vector3.ZERO
+		_horizontal_vel = Vector3.ZERO
+	_posicion_vigilada = global_position
 
 
 func _apply_ai_stability_assist(info: Dictionary) -> float:
