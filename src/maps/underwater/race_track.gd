@@ -591,8 +591,12 @@ func _build_boost_ramps() -> void:
 
 		var hw: float = ramp_w * 0.5
 		var hl: float = ramp_len * 0.5
-		var bl_in := Vector3(-hw, 0.0, hl)
-		var br_in := Vector3(hw, 0.0, hl)
+		# The slope continues 1 m further, below the road. An entry edge at road level can stick out
+		# where the road bends, and karts hit it like a wall.
+		var entrada: float = 1.0
+		var bajo_suelo: float = -ramp_h * entrada / ramp_len
+		var bl_in := Vector3(-hw, bajo_suelo, hl + entrada)
+		var br_in := Vector3(hw, bajo_suelo, hl + entrada)
 		var bl_out := Vector3(-hw, 0.0, -hl)
 		var br_out := Vector3(hw, 0.0, -hl)
 		var tl_out := Vector3(-hw, ramp_h, -hl)
