@@ -7,6 +7,8 @@ class_name UnderwaterScenery
 @export var enable_bubbles: bool = true
 @export var water_surface_y: float = 45.0
 @export var fog_density: float = 0.011
+## Brightness of the lights that only affect the karts.
+@export var energia_luz_karts: float = 0.6
 @export var prop_scale_multiplier: float = 1.0
 
 var _track: Node = null
@@ -103,6 +105,21 @@ func _setup_underwater_lighting_and_fog() -> void:
 	sun.shadow_enabled = false
 	sun.rotation_degrees = Vector3(-82.0, 15.0, 0.0)
 	add_child(sun)
+
+	_iluminar_karts()
+
+
+## Two opposite lights that only affect the karts, so they stand out from any side.
+func _iluminar_karts() -> void:
+	for giro: float in [0.0, 180.0]:
+		var luz := DirectionalLight3D.new()
+		luz.name = "LuzKarts%d" % int(giro)
+		luz.rotation_degrees = Vector3(-50.0, giro, 0.0)
+		luz.light_color = Color(0.85, 0.95, 1.0)
+		luz.light_energy = energia_luz_karts
+		luz.light_cull_mask = 1 << (Piloto.CAPA_KARTS - 1)
+		luz.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+		add_child(luz)
 
 
 

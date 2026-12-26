@@ -9,6 +9,10 @@ extends Node3D
 ##   cinematica("cin_victoria" | ...) / volver_al_coche()
 ## The physics code never needs to know which character or kart is being shown.
 
+## Extra render layer of every kart and character. Lights with only this layer in
+## their cull mask light the karts and nothing else.
+const CAPA_KARTS: int = 2
+
 @export var definicion: PilotoDef:
 	set(value):
 		definicion = value
@@ -49,6 +53,8 @@ func montar(def: PilotoDef) -> void:
 	_orientacion.add_child(coche)
 	personaje = def.personaje.instantiate() as Personaje
 	coche.get_asiento().add_child(personaje)
+	for malla: VisualInstance3D in coche.find_children("*", "VisualInstance3D", true, false):
+		malla.set_layer_mask_value(CAPA_KARTS, true)
 
 
 func desmontar() -> void:
