@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/coches/coche_panda/coche_panda.glb" id="1_glb"]
+[ext_resource type="Script" path="res://pilotos/coches/coche_visual.gd" id="2_script"]
+
+[node name="coche_panda" instance=ExtResource("1_glb")]
+script = ExtResource("2_script")
