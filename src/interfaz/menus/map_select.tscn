@@ -3,78 +3,15 @@
 [ext_resource type="Texture2D" uid="uid://jgwsgh878f3m" path="res://assets/maps/arctic_map.png" id="1_kbm5s"]
 [ext_resource type="Script" uid="uid://cplg5hb3ggfy0" path="res://interfaz/menus/map_select.gd" id="1_n72nq"]
 [ext_resource type="Texture2D" uid="uid://b85c1ra0atkf4" path="res://assets/maps/underwater_map.png" id="2_n72nq"]
+[ext_resource type="Theme" path="res://interfaz/tema.tres" id="tema"]
 
 [sub_resource type="Gradient" id="Gradient_bg"]
-colors = PackedColorArray(0.015, 0.075, 0.14, 1, 0.045, 0.25, 0.38, 1)
+colors = PackedColorArray(0.2, 0.62, 0.95, 1, 0.55, 0.85, 1, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_bg"]
 gradient = SubResource("Gradient_bg")
 fill_from = Vector2(0.5, 0)
 fill_to = Vector2(0.5, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-content_margin_left = 16.0
-content_margin_top = 16.0
-content_margin_right = 16.0
-content_margin_bottom = 16.0
-bg_color = Color(0.03, 0.09, 0.16, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 4
-border_color = Color(0.22, 0.72, 0.9, 0.75)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-content_margin_left = 20.0
-content_margin_top = 12.0
-content_margin_right = 20.0
-content_margin_bottom = 12.0
-bg_color = Color(0.05, 0.13, 0.22, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 4
-border_color = Color(0.18, 0.62, 0.82, 0.7)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
-content_margin_left = 20.0
-content_margin_top = 12.0
-content_margin_right = 20.0
-content_margin_bottom = 12.0
-bg_color = Color(0.1, 0.26, 0.4, 0.98)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 4
-border_color = Color(0.35, 0.9, 1, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
-content_margin_left = 20.0
-content_margin_top = 14.0
-content_margin_right = 20.0
-content_margin_bottom = 10.0
-bg_color = Color(0.03, 0.09, 0.16, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.78, 0.25, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
 
 [node name="MapSelect" type="Control" unique_id=1242782301]
 layout_mode = 3
@@ -83,8 +20,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("tema")
 script = ExtResource("1_n72nq")
-main_menu_scene = "uid://dtpulhcy8i2dj"
+main_menu_scene = "res://interfaz/menus/configurar.tscn"
 map_1_scene = "uid://ps72ku7dvamf"
 map_2_scene = "uid://b32y74cpe3clt"
 
@@ -103,7 +41,7 @@ anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 6.0
 grow_horizontal = 2
-color = Color(0.3, 0.88, 1, 0.85)
+color = Color(1, 0.82, 0.2, 1)
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=220033002]
 layout_mode = 1
@@ -128,20 +66,10 @@ theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="MarginContainer/MainVBox/HeaderBox" unique_id=220033005]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.99, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0.04, 0.1, 0.85)
-theme_override_colors/font_outline_color = Color(0.12, 0.55, 0.78, 0.9)
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 46
-text = "SELECT CIRCUIT"
-horizontal_alignment = 1
-
-[node name="Subtitle" type="Label" parent="MarginContainer/MainVBox/HeaderBox" unique_id=220033006]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.88, 1, 0.9)
-theme_override_font_sizes/font_size = 16
-text = "CHOOSE YOUR TRACK"
+theme_override_font_sizes/font_size = 64
+theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
+theme_override_constants/outline_size = 24
+text = "ELIGE CIRCUITO"
 horizontal_alignment = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/MainVBox" unique_id=694301034]
@@ -151,7 +79,6 @@ alignment = 1
 
 [node name="ArcticCard" type="PanelContainer" parent="MarginContainer/MainVBox/HBoxContainer" unique_id=220033007]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
 [node name="ArcticMap" type="VBoxContainer" parent="MarginContainer/MainVBox/HBoxContainer/ArcticCard" unique_id=661419326]
 layout_mode = 2
@@ -168,16 +95,11 @@ stretch_mode = 6
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
-text = "ARCTIC CIRCUIT"
+theme_override_font_sizes/font_size = 32
+text = "CIRCUITO ÁRTICO"
 
 [node name="UnderwaterCard" type="PanelContainer" parent="MarginContainer/MainVBox/HBoxContainer" unique_id=220033008]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
 [node name="UnderwaterMap" type="VBoxContainer" parent="MarginContainer/MainVBox/HBoxContainer/UnderwaterCard" unique_id=1065179248]
 layout_mode = 2
@@ -194,21 +116,13 @@ stretch_mode = 6
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
-text = "ABYSSAL TRENCH"
+theme_override_font_sizes/font_size = 32
+text = "FOSA ABISAL"
 
 [node name="BackButton" type="Button" parent="MarginContainer/MainVBox" unique_id=181628249]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 50)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
-text = "BACK TO MENU"
+theme_override_font_sizes/font_size = 26
+text = "VOLVER"

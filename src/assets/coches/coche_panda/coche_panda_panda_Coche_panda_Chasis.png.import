@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6yugcrsn30vi"
-path="res://.godot/imported/coche_panda_panda_Coche_panda_Chasis.png-aa097f2f0e9e2192aa6411cb0bb83cd4.ctex"
+path.s3tc="res://.godot/imported/coche_panda_panda_Coche_panda_Chasis.png-aa097f2f0e9e2192aa6411cb0bb83cd4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0ecd4b31599799c04a512caef17fd31e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/coches/coche_panda/coche_panda_panda_Coche_panda_Chasis.png"
-dest_files=["res://.godot/imported/coche_panda_panda_Coche_panda_Chasis.png-aa097f2f0e9e2192aa6411cb0bb83cd4.ctex"]
+dest_files=["res://.godot/imported/coche_panda_panda_Coche_panda_Chasis.png-aa097f2f0e9e2192aa6411cb0bb83cd4.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

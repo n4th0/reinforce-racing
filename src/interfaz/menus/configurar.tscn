@@ -1,0 +1,168 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interfaz/menus/configurar.gd" id="s"]
+[ext_resource type="Theme" path="res://interfaz/tema.tres" id="t"]
+[ext_resource type="PackedScene" path="res://pilotos/piloto.tscn" id="p"]
+
+[sub_resource type="Environment" id="e"]
+background_mode = 1
+background_color = Color(0.36, 0.76, 0.98, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.5
+
+[node name="Configurar" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("t")
+script = ExtResource("s")
+
+[node name="Fondo" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.36, 0.76, 0.98, 1)
+
+[node name="Contenido" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 40
+
+[node name="Personaje" type="VBoxContainer" parent="Contenido"]
+layout_mode = 2
+
+[node name="Vista" type="SubViewportContainer" parent="Contenido/Personaje"]
+custom_minimum_size = Vector2(520, 400)
+layout_mode = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="Contenido/Personaje/Vista"]
+own_world_3d = true
+msaa_3d = 2
+size = Vector2i(520, 400)
+render_target_update_mode = 4
+
+[node name="Entorno" type="WorldEnvironment" parent="Contenido/Personaje/Vista/SubViewport"]
+environment = SubResource("e")
+
+[node name="Sol" type="DirectionalLight3D" parent="Contenido/Personaje/Vista/SubViewport"]
+transform = Transform3D(-0.866, -0.321, 0.383, 0, 0.766, 0.643, -0.5, 0.557, -0.663, 0, 3, 0)
+light_energy = 0.8
+
+[node name="Camara" type="Camera3D" parent="Contenido/Personaje/Vista/SubViewport"]
+unique_name_in_owner = true
+fov = 45.0
+
+[node name="Piloto" parent="Contenido/Personaje/Vista/SubViewport" instance=ExtResource("p")]
+unique_name_in_owner = true
+
+[node name="FilaPiloto" type="HBoxContainer" parent="Contenido/Personaje"]
+layout_mode = 2
+alignment = 1
+
+[node name="Anterior" type="Button" parent="Contenido/Personaje/FilaPiloto"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "<"
+
+[node name="Nombre" type="Label" parent="Contenido/Personaje/FilaPiloto"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "PINGU"
+horizontal_alignment = 1
+
+[node name="Siguiente" type="Button" parent="Contenido/Personaje/FilaPiloto"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ">"
+
+[node name="Ajustes" type="VBoxContainer" parent="Contenido"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="FilaVueltas" type="HBoxContainer" parent="Contenido/Ajustes"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="VueltasMenos" type="Button" parent="Contenido/Ajustes/FilaVueltas"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="Vueltas" type="Label" parent="Contenido/Ajustes/FilaVueltas"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+text = "Vueltas"
+horizontal_alignment = 1
+
+[node name="VueltasMas" type="Button" parent="Contenido/Ajustes/FilaVueltas"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "+"
+
+[node name="FilaRivales" type="HBoxContainer" parent="Contenido/Ajustes"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="RivalesMenos" type="Button" parent="Contenido/Ajustes/FilaRivales"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="Rivales" type="Label" parent="Contenido/Ajustes/FilaRivales"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+text = "Rivales"
+horizontal_alignment = 1
+
+[node name="RivalesMas" type="Button" parent="Contenido/Ajustes/FilaRivales"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "+"
+
+[node name="FilaDificultad" type="HBoxContainer" parent="Contenido/Ajustes"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="DificultadMenos" type="Button" parent="Contenido/Ajustes/FilaDificultad"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="Dificultad" type="Label" parent="Contenido/Ajustes/FilaDificultad"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+text = "Dificultad"
+horizontal_alignment = 1
+
+[node name="DificultadMas" type="Button" parent="Contenido/Ajustes/FilaDificultad"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "+"
+
+[node name="Continuar" type="Button" parent="Contenido/Ajustes"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "CONTINUAR"
+
+[node name="Volver" type="Button" parent="Contenido/Ajustes"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "VOLVER"
