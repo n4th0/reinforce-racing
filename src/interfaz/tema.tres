@@ -1,0 +1,83 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://interfaz/LilitaOne-Regular.ttf" id="f"]
+
+[sub_resource type="StyleBoxFlat" id="n"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+bg_color = Color(1, 0.82, 0.2, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 9
+border_color = Color(0.09, 0.12, 0.3, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="h"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+bg_color = Color(1, 0.91, 0.45, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 9
+border_color = Color(0.09, 0.12, 0.3, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="p"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+bg_color = Color(0.95, 0.66, 0.1, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.09, 0.12, 0.3, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="c"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+bg_color = Color(0.2, 0.62, 0.95, 0.95)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 6
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[resource]
+default_font = ExtResource("f")
+default_font_size = 30
+Button/colors/font_color = Color(0.09, 0.12, 0.3, 1)
+Button/colors/font_focus_color = Color(0.09, 0.12, 0.3, 1)
+Button/colors/font_hover_color = Color(0.09, 0.12, 0.3, 1)
+Button/colors/font_pressed_color = Color(0.09, 0.12, 0.3, 1)
+Button/styles/normal = SubResource("n")
+Button/styles/hover = SubResource("h")
+Button/styles/focus = SubResource("h")
+Button/styles/pressed = SubResource("p")
+Label/colors/font_color = Color(1, 1, 1, 1)
+Label/colors/font_outline_color = Color(0.09, 0.12, 0.3, 1)
+Label/constants/outline_size = 12
+PanelContainer/styles/panel = SubResource("c")

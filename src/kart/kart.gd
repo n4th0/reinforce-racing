@@ -19,7 +19,6 @@ extends CharacterBody3D
 
 
 @export var target_laps: int = 5
-@export_file("*.tscn") var main_menu_scene: String = "res://interfaz/menus/main_menu.tscn"
 
 @export var max_speed: float = 34.0
 @export var acceleration: float = 28.0
@@ -35,12 +34,12 @@ extends CharacterBody3D
 
 signal lap_completed(lap_count: int)
 signal checkpoint_passed(checkpoint_index: int)
+signal terminada(puesto: int)
 
 # ==============================================================================
 # SHARED RACE STATE (Across player & AI karts in the scene)
 # ==============================================================================
 
-static var _shared_race_ended: bool = false
 static var _shared_finish_counter: int = 0
 
 # ==============================================================================
@@ -51,7 +50,6 @@ var _track: Node = null
 
 var _chase_cam: Camera3D = null
 var _overview_cam: Camera3D = null
-var _hud_label: Label = null
 
 # ==============================================================================
 # PHYSICS
@@ -71,18 +69,7 @@ var _next_checkpoint_index: int = 0
 var _lap_count: int = 0
 
 var _kart_finished: bool = false
-var _race_finished: bool = false
 var _finish_place: int = 0
-var _finish_panel: Control = null
-var _finish_label: Label = null
-
-# ==============================================================================
-# EXIT CONFIRMATION UI
-# ==============================================================================
-
-var _exit_panel: Control = null
-var _exit_confirm_open: bool = false
-var _esc_was_pressed: bool = false
 
 # ==============================================================================
 # INPUT
@@ -130,7 +117,7 @@ func _ready() -> void:
 	_build_kart_visuals_and_collider()
 
 	if is_player:
-		_build_cameras_and_hud()
+		_build_cameras()
 
 	call_deferred("_init_on_track")
 
@@ -200,23 +187,16 @@ func reset_to_start() -> void:
 
 	_c_was_pressed = false
 	_r_was_pressed = false
-	_esc_was_pressed = false
 
 	_kart_finished = false
-	_race_finished = false
 	_finish_place = 0
 
-	_set_exit_confirm_open(false)
-
-	if _finish_panel:
-		_finish_panel.hide()
 
 	if _piloto:
 		_piloto.volver_al_coche()
 
 
 func reset_entire_race() -> void:
-	_shared_race_ended = false
 	_shared_finish_counter = 0
 
 	reset_to_start()
@@ -254,51 +234,12 @@ func _get_ai_rubberband_multiplier() -> float:
 
 
 # ==============================================================================
-# EXIT CONFIRMATION HELPERS
-# ==============================================================================
-
-func _set_exit_confirm_open(open: bool) -> void:
-	_exit_confirm_open = open
-	if _exit_panel:
-		_exit_panel.visible = open
-
-
-func _exit_to_main_menu() -> void:
-	_shared_race_ended = false
-	_shared_finish_counter = 0
-	_exit_confirm_open = false
-	if main_menu_scene.is_empty():
-		push_error("Main menu scene path is empty on kart.")
-		return
-	if ResourceLoader.exists(main_menu_scene):
-		get_tree().change_scene_to_file(main_menu_scene)
-	else:
-		push_error("Main menu scene not found: " + main_menu_scene)
-
-
-# ==============================================================================
 # PHYSICS PROCESS
 # ==============================================================================
 
 func _physics_process(delta: float) -> void:
 
-	if is_player:
-		var esc_down: bool = Input.is_key_pressed(KEY_ESCAPE)
-		if esc_down and not _esc_was_pressed:
-			if _exit_confirm_open:
-				_set_exit_confirm_open(false)
-			else:
-				_set_exit_confirm_open(true)
-		_esc_was_pressed = esc_down
-
-		if _exit_confirm_open:
-			if Input.is_key_pressed(KEY_Y) or Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER):
-				_exit_to_main_menu()
-				return
-			if Input.is_key_pressed(KEY_N):
-				_set_exit_confirm_open(false)
-
-	if is_player and _chase_cam and _overview_cam and not _exit_confirm_open:
+	if is_player and _chase_cam and _overview_cam:
 		var c_down: bool = Input.is_key_pressed(KEY_C)
 
 		if c_down and not _c_was_pressed:
@@ -318,7 +259,7 @@ func _physics_process(delta: float) -> void:
 		var r_down: bool = Input.is_key_pressed(KEY_R)
 
 		if r_down and not _r_was_pressed:
-			reset_entire_race()
+			get_tree().reload_current_scene()
 
 		_r_was_pressed = r_down
 
@@ -372,7 +313,7 @@ func _physics_process(delta: float) -> void:
 		steer = _apply_ai_stability_assist(info)
 		drive = ai_drive
 
-	elif is_player and not _exit_confirm_open:
+	elif is_player:
 
 		_ai_control_enabled = false
 
@@ -493,9 +434,6 @@ func _physics_process(delta: float) -> void:
 
 	_update_visual(steer, drive, info, was_on_floor, speed_before_move, delta)
 	_rescatar_si_atascado(delta)
-
-	if is_player:
-		_update_hud(info)
 
 
 # ==============================================================================
@@ -623,7 +561,7 @@ func _update_visual(steer: float, drive: float, info: Dictionary, was_on_floor: 
 # CAMERAS AND HUD
 # ==============================================================================
 
-func _build_cameras_and_hud() -> void:
+func _build_cameras() -> void:
 
 	_chase_cam = Camera3D.new()
 	_chase_cam.name = "ChaseCamera"
@@ -641,131 +579,15 @@ func _build_cameras_and_hud() -> void:
 	_overview_cam.far = 1200.0
 	add_child(_overview_cam)
 
-	var canvas := CanvasLayer.new()
-	var panel := PanelContainer.new()
-	panel.position = Vector2(14.0, 14.0)
-
-	_hud_label = Label.new()
-	_hud_label.text = "Initializing..."
-
-	panel.add_child(_hud_label)
-	canvas.add_child(panel)
-
-	_finish_panel = PanelContainer.new()
-	_finish_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_finish_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_finish_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_finish_panel.hide()
-
-	var finish_margin := MarginContainer.new()
-	finish_margin.add_theme_constant_override("margin_left", 36)
-	finish_margin.add_theme_constant_override("margin_top", 28)
-	finish_margin.add_theme_constant_override("margin_right", 36)
-	finish_margin.add_theme_constant_override("margin_bottom", 28)
-
-	_finish_label = Label.new()
-	_finish_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_finish_label.add_theme_font_size_override("font_size", 28)
-
-	finish_margin.add_child(_finish_label)
-	_finish_panel.add_child(finish_margin)
-	canvas.add_child(_finish_panel)
-
-	# Exit confirmation dialog (toggled via ESC during a race)
-	_exit_panel = PanelContainer.new()
-	_exit_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_exit_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_exit_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_exit_panel.hide()
-
-	var exit_margin := MarginContainer.new()
-	exit_margin.add_theme_constant_override("margin_left", 32)
-	exit_margin.add_theme_constant_override("margin_top", 24)
-	exit_margin.add_theme_constant_override("margin_right", 32)
-	exit_margin.add_theme_constant_override("margin_bottom", 24)
-
-	var exit_vbox := VBoxContainer.new()
-	exit_vbox.add_theme_constant_override("separation", 16)
-
-	var exit_label := Label.new()
-	exit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	exit_label.add_theme_font_size_override("font_size", 24)
-	exit_label.text = "Exit race and return to Main Menu?"
-
-	var exit_hint := Label.new()
-	exit_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	exit_hint.add_theme_font_size_override("font_size", 15)
-	exit_hint.text = "[Y / Enter] Yes, Exit    |    [N / Esc] Cancel"
-
-	var btn_row := HBoxContainer.new()
-	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 16)
-
-	var yes_btn := Button.new()
-	yes_btn.custom_minimum_size = Vector2(140, 44)
-	yes_btn.text = "Exit to Menu"
-	yes_btn.pressed.connect(_exit_to_main_menu)
-
-	var no_btn := Button.new()
-	no_btn.custom_minimum_size = Vector2(140, 44)
-	no_btn.text = "Keep Racing"
-	no_btn.pressed.connect(_set_exit_confirm_open.bind(false))
-
-	btn_row.add_child(yes_btn)
-	btn_row.add_child(no_btn)
-
-	exit_vbox.add_child(exit_label)
-	exit_vbox.add_child(exit_hint)
-	exit_vbox.add_child(btn_row)
-	exit_margin.add_child(exit_vbox)
-	_exit_panel.add_child(exit_margin)
-	canvas.add_child(_exit_panel)
-
-	add_child(canvas)
-
 
 # ==============================================================================
-# HUD UPDATE
+# RACE RESULT
 # ==============================================================================
-
-func _update_hud(info: Dictionary) -> void:
-
-	if _hud_label == null or info.is_empty():
-		return
-
-	var status: String = "NORMAL"
-
-	if _boost_timer > 0.0:
-		status = "TURBO! (%.1fs)" % _boost_timer
-	elif bool(info["on_slippery"]):
-		status = "SLIPPERY ZONE! (grip %.2f)" % float(info["grip_multiplier"])
-
-	var mode: String = "AI" if _ai_control_enabled else "PLAYER"
-
-	_hud_label.text = (
-		"KART [%s] | WASD: Drive | C: Camera | R: Reset | ESC: Exit\n" % mode
-		+ "Zone: %s (base x%.2f) | Status: %s\n" % [
-			str(info["zone"]),
-			float(info["base_speed_multiplier"]),
-			status
-		]
-		+ "Speed: %.1f m/s | Segment: %s | Slope: %.1f deg\n" % [
-			_horizontal_vel.length(),
-			str(info["segment_type"]),
-			float(info["slope_angle_deg"])
-		]
-		+ "Lateral Offset: %+.2f m | Progress: %.1f%% | CP: %d/%d | Laps: %d/%d" % [
-			float(info["lateral_offset"]),
-			float(info["progress"]) * 100.0,
-			_checkpoints_hit.size(),
-			_track.num_checkpoints if _track else 7,
-			_lap_count,
-			target_laps
-		]
-	)
 
 
 func _compute_current_place() -> int:
+	if _kart_finished:
+		return _finish_place
 	var my_prog: float = get_total_race_progress()
 	var place: int = 1
 	for group_name: String in ["player", "ai_kart"]:
@@ -776,86 +598,14 @@ func _compute_current_place() -> int:
 	return place
 
 
-func _format_ordinal(place: int) -> String:
-	if place % 100 >= 11 and place % 100 <= 13:
-		return "%dth" % place
-	match place % 10:
-		1:
-			return "%dst" % place
-		2:
-			return "%dnd" % place
-		3:
-			return "%drd" % place
-		_:
-			return "%dth" % place
-
-
 func _register_kart_finished() -> void:
 	_kart_finished = true
 	_shared_finish_counter += 1
 	_finish_place = _shared_finish_counter
-
-	# First kart across target_laps ends the race for everyone
-	if not _shared_race_ended:
-		_shared_race_ended = true
-		_notify_all_karts_race_ended()
-
-
-func _notify_all_karts_race_ended() -> void:
-	for group_name: String in ["player", "ai_kart"]:
-		for kart: Node in get_tree().get_nodes_in_group(group_name):
-			if kart.has_method("receive_race_ended"):
-				kart.receive_race_ended()
-
-
-func receive_race_ended() -> void:
-	if _race_finished:
-		return
-	_race_finished = true
-
-	var player_node: Node = get_tree().get_first_node_in_group("player")
-	if not is_player:
-		return
-
-	# If the player hasn't crossed target_laps yet when an AI finishes the race,
-	# compute their current rank behind already-finished karts
-	var displayed_place: int = _finish_place
-	if not _kart_finished:
-		var finished_count: int = 0
-		var ahead_unfinished: int = 0
-		var my_prog: float = get_total_race_progress()
-
-		for group_name: String in ["player", "ai_kart"]:
-			for kart: Node in get_tree().get_nodes_in_group(group_name):
-				if kart == self:
-					continue
-				if "_kart_finished" in kart and bool(kart.get("_kart_finished")):
-					finished_count += 1
-				elif kart.has_method("get_total_race_progress"):
-					if float(kart.get_total_race_progress()) > my_prog:
-						ahead_unfinished += 1
-
-		displayed_place = finished_count + ahead_unfinished + 1
-
-	var suffix_str: String = _format_ordinal(displayed_place)
-	var status_line: String = (
-		"You placed %s (%d Laps)" % [suffix_str, target_laps]
-		if _kart_finished
-		else "Leader finished %d laps! You placed %s (Lap %d/%d)" % [target_laps, suffix_str, mini(_lap_count + 1, target_laps), target_laps]
-	)
-
-	if _finish_label:
-		_finish_label.text = (
-			"RACE FINISHED!\n\n"
-			+ status_line + "\n\n"
-			+ "Press [R] to Race Again  |  Press [ESC] to Exit"
-		)
-
-	if _finish_panel:
-		_finish_panel.show()
-
-	if _piloto:
-		_piloto.cinematica("cin_victoria" if displayed_place == 1 else "cin_derrota")
+	if is_player:
+		Carrera.en_marcha = false
+		terminada.emit(_finish_place)
+		_piloto.cinematica("cin_victoria" if _finish_place == 1 else "cin_derrota")
 
 
 ## AI karts that advance less than 4 m in 3 s go back to the centre of the track.

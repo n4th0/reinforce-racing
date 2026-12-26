@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://dgrk2isap2y8h" path="res://kart/kart_ai_controller.gd" id="4_vjg4u"]
 [ext_resource type="Script" uid="uid://l63078dh8yk" path="res://addons/godot_rl_agents/sync.gd" id="5_qclqk"]
 [ext_resource type="Script" path="res://carrera/gestor_carrera.gd" id="gestor"]
+[ext_resource type="PackedScene" path="res://interfaz/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://interfaz/pausa.tscn" id="pausa"]
 
 [sub_resource type="Curve3D" id="Curve3D_2fbb2"]
 
@@ -30,3 +32,9 @@ metadata/_custom_type_script = "uid://l63078dh8yk"
 
 [node name="GestorCarrera" type="Node" parent="."]
 script = ExtResource("gestor")
+
+[node name="HUD" parent="." node_paths=PackedStringArray("jugador", "gestor") instance=ExtResource("hud")]
+jugador = NodePath("../PlayerKart")
+gestor = NodePath("../GestorCarrera")
+
+[node name="Pausa" parent="." instance=ExtResource("pausa")]
