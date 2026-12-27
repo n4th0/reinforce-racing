@@ -532,6 +532,7 @@ func _build_kart_visuals_and_collider() -> void:
 	# Character + kart model. piloto.tscn turns the Blender model (+Z forward) to face -Z.
 	_piloto = preload("res://pilotos/piloto.tscn").instantiate() as Piloto
 	_piloto.name = "Visual"
+	_piloto.position.y = 0.05  # The collision box starts 5 cm above the origin.
 	# Set before add_child: Piloto builds the model in _ready().
 	_piloto.definicion = piloto_def
 	add_child(_piloto)
