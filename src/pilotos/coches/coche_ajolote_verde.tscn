@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/coches/coche_ajolote_verde/coche_ajolote_verde.glb" id="1_glb"]
+[ext_resource type="Script" path="res://pilotos/coches/coche_visual.gd" id="2_script"]
+
+[node name="coche_ajolote_verde" instance=ExtResource("1_glb")]
+script = ExtResource("2_script")
+giro_max_volante_grados = -60.0

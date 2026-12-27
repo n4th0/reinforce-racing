@@ -5,7 +5,8 @@
 [ext_resource type="Resource" path="res://pilotos/pingu.tres" id="3"]
 [ext_resource type="Resource" path="res://pilotos/pato.tres" id="4"]
 [ext_resource type="Resource" path="res://pilotos/panda.tres" id="5"]
+[ext_resource type="Resource" path="res://pilotos/ajolote_verde.tres" id="6"]
 
 [resource]
 script = ExtResource("2")
-pilotos = Array[ExtResource("1")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
+pilotos = Array[ExtResource("1")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])

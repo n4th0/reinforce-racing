@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PilotoDef" format=3]
+
+[ext_resource type="PackedScene" path="res://pilotos/coches/coche_ajolote_verde.tscn" id="1_4q8u5"]
+[ext_resource type="PackedScene" path="res://pilotos/personajes/ajolote_verde.tscn" id="2_yw67l"]
+[ext_resource type="Script" path="res://pilotos/piloto_def.gd" id="3_0575r"]
+
+[resource]
+script = ExtResource("3_0575r")
+nombre = "Ajolote verde"
+personaje = ExtResource("2_yw67l")
+coche = ExtResource("1_4q8u5")
