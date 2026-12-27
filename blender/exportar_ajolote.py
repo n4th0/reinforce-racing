@@ -2,15 +2,15 @@
 
 blender --background <axolotl.blend> --python blender/exportar_ajolote.py -- <name> <src folder>
 
-It never saves the .blend. The result uses the same node, bone and clip names as Pingu,
+It never saves the .blend. The animations are the actions of the file: the ones the model lacked
+are created there first with crear_animaciones_ajolote.py. The result uses the same node, bone and clip names as Pingu,
 so the game's scripts and AnimationTree work without changes.
 """
-import math
 import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Matrix, Vector
 
 nombre, src = sys.argv[sys.argv.index("--") + 1:]
 D, C = bpy.data, bpy.context
@@ -37,7 +37,7 @@ def buscar_accion(clave):
 def leer_pose(clave, fotograma):
     a = buscar_accion(clave)
     if a is None:
-        raise SystemExit(f"Missing action: {clave}")
+        raise SystemExit(f"Missing action: {clave}. Run crear_animaciones_ajolote.py in Blender and save the file.")
     ranura = next((s for s in a.slots if s.identifier == "OBAxolotl_Rig"), None)
     # Driving actions only store the bones they move: the rest stay as in the seated pose.
     base = leer_pose(CONDUCIR, 1) if ranura and clave != CONDUCIR else {}
@@ -54,18 +54,11 @@ def leer_pose(clave, fotograma):
 
 def leer_clip(clave, segundos=None):
     """Whole action resampled to 24 fps; `segundos` stretches or shortens it."""
+    leer_pose(clave, 1)
     ini, fin = buscar_accion(clave).frame_range
     segundos = segundos or (fin - ini) / fps_origen
     n = max(1, round(segundos * FPS))
     return [leer_pose(clave, ini + (fin - ini) * i / n) for i in range(n + 1)]
-
-
-def girar(pose, hueso, x=0.0, y=0.0, z=0.0):
-    """Add a rotation (degrees) around the character's own axes: x = nod, y = lean, z = turn."""
-    b = rig.data.bones[hueso].matrix_local.to_quaternion()
-    q = Quaternion((0, 0, 1), math.radians(z)) @ Quaternion((0, 1, 0), math.radians(y)) @ Quaternion((1, 0, 0), math.radians(x))
-    loc, rot, esc = pose[hueso]
-    pose[hueso] = (loc, (b.inverted() @ q @ b) @ rot, esc)
 
 
 def mover(pose, hueso, v):
@@ -74,101 +67,28 @@ def mover(pose, hueso, v):
     pose[hueso] = (loc + b.inverted() @ Vector(v), rot, esc)
 
 
-def cola_y_branquias(pose, fase, fuerza=1.0):
-    for i in range(1, 5):
-        girar(pose, f"tail.00{i}", z=4 * fuerza * math.sin(fase - i * 0.6))
-    for lado, s in (("L", 1), ("R", -1)):
-        for fila in ("gill_out", "gill_in"):
-            girar(pose, f"{fila}.001.{lado}", y=s * 2.5 * fuerza * math.sin(fase))
-
-
-def generar(n, base, cambio):
-    """n + 1 poses; cambio(pose, t) edits a copy of the base pose, with t from 0 to 1."""
-    poses = []
-    for i in range(n + 1):
-        p = dict(base)
-        cambio(p, i / n)
-        poses.append(p)
-    return poses
-
-
 def pose_media(clave, fraccion):
     ini, fin = buscar_accion(clave).frame_range
     p = leer_pose(clave, round(ini + (fin - ini) * fraccion))
     return [p, p]
 
 
-sentado = leer_pose(CONDUCIR, buscar_accion(CONDUCIR).frame_range[0])
-de_pie = leer_pose("Idle", 1)
-
-
-def respirar(p, t):
-    f = math.tau * t
-    girar(p, "chest", x=1.2 * math.sin(f))
-    girar(p, "head", x=-1.2 * math.sin(f))
-    cola_y_branquias(p, f)
-
-
-def temblar(p, t):
-    f = math.tau * t
-    girar(p, "chest", y=5 * math.sin(f), x=2 * math.sin(2 * f))
-    girar(p, "head", y=-4 * math.sin(f), z=5 * math.sin(f))
-    cola_y_branquias(p, f, 2.5)
-
-
-def acelerar(p, t):
-    # Gentle: this pose is on screen for most of the race.
-    girar(p, "chest", x=-4)
-    girar(p, "head", x=-2)
-    for lado, s in (("L", 1), ("R", -1)):
-        girar(p, f"gill_out.001.{lado}", z=s * 8)
-
-
-def aterrizar(p, t):
-    k = math.sin(math.pi * min(1.0, t * 1.15)) * (1 - 0.4 * t)
-    mover(p, "hips", (0, 0, -0.08 * k))
-    girar(p, "chest", x=10 * k)
-    girar(p, "head", x=8 * k)
-
-
-def derrota(p, t):
-    k = min(1.0, t / 0.35)
-    k = k * k * (3 - 2 * k)
-    no = math.sin(math.tau * 2 * max(0.0, t - 0.35) / 0.65) if t > 0.35 else 0.0
-    girar(p, "spine", x=8 * k)
-    girar(p, "chest", x=10 * k)
-    girar(p, "head", x=14 * k, z=9 * no)
-    for lado, s in (("L", 1), ("R", -1)):
-        girar(p, f"arm.{lado}", y=s * 12 * k)
-        for fila in ("gill_out", "gill_in"):
-            girar(p, f"{fila}.001.{lado}", y=s * 22 * k)
-
-
-def parpadear(p, t):
-    k = 1 - 0.92 * math.sin(math.pi * t)
-    for ojo in ("eye.L", "eye.R"):
-        eje = max(range(3), key=lambda i: abs(rig.data.bones[ojo].matrix_local.to_3x3().col[i].z))
-        esc = Vector((1, 1, 1))
-        esc[eje] = k
-        p[ojo] = (p[ojo][0], p[ojo][1], esc)
-
-
 feliz = leer_clip("Happy")
 CLIPS = {
     # In the kart
-    "conducir_loop": generar(48, sentado, respirar),
+    "conducir_loop": leer_clip("conducir_loop"),
     "girar_izq": pose_media("Girar volante izquierda", 0.45),
     "girar_der": pose_media("Girar volante derecha", 0.45),
-    "acelerar": generar(1, sentado, acelerar),
+    "acelerar": leer_clip("acelerar"),
     "frenar": pose_media("Frenazo", 0.4),
-    "derrapar_loop": generar(16, sentado, temblar),
+    "derrapar_loop": leer_clip("derrapar_loop"),
     "turbo": leer_clip("Viento de cara", 1.0),
     "golpe": leer_clip("Frenazo", 0.65),
-    "aterrizar": generar(12, sentado, aterrizar),
-    "parpadeo": generar(6, sentado, parpadear),
+    "aterrizar": leer_clip("aterrizar"),
+    "parpadeo": leer_clip("parpadeo"),
     # Standing
     "cin_victoria": feliz + feliz[1:],
-    "cin_derrota": generar(48, de_pie, derrota),
+    "cin_derrota": leer_clip("cin_derrota"),
     "cin_saludo": leer_clip("Wave"),
     "cin_caminar_loop": leer_clip("Walk"),
 }
