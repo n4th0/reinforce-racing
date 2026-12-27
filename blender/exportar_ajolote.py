@@ -24,6 +24,14 @@ rig, coche = D.objects["Axolotl_Rig"], D.objects["Coche_Raiz"]
 if C.mode != "OBJECT":
     bpy.ops.object.mode_set(mode="OBJECT")
 
+# The NLA tracks are only for previewing. A track left with its star on would be mixed
+# into every clip, so they are removed from memory (the .blend is never saved).
+for o in D.objects:
+    if o.animation_data:
+        o.animation_data.use_tweak_mode = False
+        for pista in list(o.animation_data.nla_tracks):
+            o.animation_data.nla_tracks.remove(pista)
+
 # 1. Read the clips of the .blend before changing anything.
 # Each clip is a list of poses: {bone: (location, rotation, scale)} at 24 fps.
 CONDUCIR = "Conducir"
@@ -44,8 +52,6 @@ def leer_pose(clave, fotograma):
     for h in rig.pose.bones:
         h.matrix_basis = Matrix.LocRotScale(*base[h.name]) if base else Matrix()
     datos = rig.animation_data_create()
-    for pista in datos.nla_tracks:
-        pista.mute = True
     datos.action = a
     datos.action_slot = ranura or a.slots[0]
     escena.frame_set(int(fotograma), subframe=fotograma - int(fotograma))
@@ -99,8 +105,6 @@ movil, accion = rig.parent, buscar_accion(CONDUCIR)
 ranura_movil = next((s for s in accion.slots if movil and s.identifier == "OB" + movil.name), None)
 if ranura_movil:
     datos_movil = movil.animation_data_create()
-    for pista in datos_movil.nla_tracks:
-        pista.mute = True
     datos_movil.action, datos_movil.action_slot = accion, ranura_movil
     escena.frame_set(1)
 C.view_layer.update()
